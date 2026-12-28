@@ -111,12 +111,12 @@ const icons=[
 const names=['Dmx512','Shows','Sound','Color','Set','Help'],rows=['Red','Green','Blue','White','Amber','UV'],dots=['#ff5142','#45ed85','#4a84ff','#fff','#ffb021','#a56bff']
 const codes=['Rosso','Verde','Blu','Giallo','Ciano','Magenta','Bianco'],leds=['#ff3434','#34ff7d','#427dff','#ffdc28','#42fcff','#ff63e3','#fff']
 const pad=(n,l=3)=>String(n).padStart(l,'0'),range=(k,label,min,max,unit='')=>({k,label,min,max,unit}),options=(k,label,opts)=>({k,label,opts,min:0,max:opts.length-1})
-const addr=range('addr','DMX512',1,512),ch=options('ch','DMX Channel',['6CH','10CH']),tog=(k,name)=>options(k,name,['OFF','ON'])
+const addr=range('addr','DMX512',0,512),ch=options('ch','DMX Channel',['6CH','10CH']),tog=(k,name)=>options(k,name,['OFF','ON'])
 const shows=['Auto Color','Auto Fade','Auto Sudden','Auto Strobe'].map((s,i)=>range('show'+i,s,0,99))
 const sounds=[1,2,3,4].map(i=>range('sound'+i,'Sound Mode '+i,0,100,'%'))
 const settings=[ch,tog('radio','2.4G Wireless'),tog('ir','Infrared'),range('light','Backlight',0,100,'%'),options('lcd','LCD Close Time',['Open','5s','10s','15s','30s']),tog('temp','Temperature'),tog('bat','Battery'),options('reset','Reset demo',['No','Yes'])]
 const custom=rows.map((n,i)=>({...range('mix'+i,n,0,255),dot:dots[i]}))
-const lists={1:shows,2:sounds,3:[{label:'Custom Color',next:6},range('preset','Static Color',1,32)],4:settings,6:custom}
+const lists={1:shows,2:sounds,3:[{label:'Custom Color',next:6},range('preset','Static Color',0,32)],4:settings,6:custom}
 const base={addr:1,ch:0,radio:1,ir:1,light:100,lcd:0,temp:1,bat:1,reset:0,preset:1,code:0}
 for(let s of shows)base[s.k]=99
 for(let s of sounds)base[s.k]=50
@@ -143,24 +143,27 @@ function confirmVal(){
  if(k.startsWith('show'))active='show'
  if(k.startsWith('sound'))active='sound'
  if(k==='preset')active='preset'
- edit=null;if(k.startsWith('show'))return;toast(k==='reset'?'Demo':fmtValue(k)+'  ✓')
+ edit=null
 }
-function fmtValue(k){let s=[addr,...settings,...shows,...sounds,...custom,lists[3][1]].find(x=>x.k===k);return fmt(s,state[k])}
+function advance(setting,value,step){
+ const {min,max}=setting,size=max-min+1
+ return min+((value-min+step)%size+size)%size
+}
 function act(key,step=1){
  $('#toast').style.display='none'
  if(asleep){wake();return}
- if(key==='wire'){if(state.radio){state.code=(state.code+1)%7;toast('DMX Code · '+codes[state.code])}else toast('Wireless OFF')}
+ if(key==='wire'){if(state.radio)state.code=(state.code+1)%codes.length}
  else if(key==='menu'){if(edit)edit=null;else if(path.length)pos=path.pop().from;else pos=0}
  else if(key==='enter'){if(edit)confirmVal();else openItem(pos)}
  else{
  let dir=key==='up'?1:-1
- if(edit){draft=edit.opts?(draft+dir+edit.opts.length)%edit.opts.length:Math.min(edit.max,Math.max(edit.min,draft+dir*step))}
+ if(edit){draft=advance(edit,draft,dir*(edit.opts?1:step))}
  else{let n=page()===-1?6:list().length;pos=(pos-dir+n)%n}
  }
  wake();render()
 }
 function swatch(c){return '<i class="swatch" style="background:'+c+'"></i>'}
-function palette(n){let arr=['255,0,0','0,255,0','0,0,255','255,255,255','255,150,0','118,20,255','0,255,255','255,0,255','255,245,0'];if(n<=9)return arr[n-1]
+function palette(n){if(n===0)return '0,0,0';let arr=['255,0,0','0,255,0','0,0,255','255,255,255','255,150,0','118,20,255','0,255,255','255,0,255','255,245,0'];if(n<=9)return arr[n-1]
  return [0,4,2].map(j=>Math.round(255*Math.max(0,Math.min(1,2-Math.abs(((n-10)*6/23+j)%6-3))))).join(',')}
 function mix(){
  let [r,g,b,w,a,u]=custom.map(s=>get(s.k))
@@ -178,8 +181,8 @@ function render(){
  html+='<div class="modes'+(edit?' editing':'')+'"><div class="heading">Auto Mode</div><div class="heading">Speed</div><div class="programs">'+arr.map((s,i)=>'<div class="'+(pos===i?'chosen':'')+'">'+(i+1)+'.'+s.label+'</div>').join('')+'</div><div class="speed"><span>'+speed+'</span></div></div>'
  }else if(edit){
  let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity':k.startsWith('mix')?'0 – 255':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
- if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):sub)
- html+='<div class="title">'+title+'</div><div class="value"><span style="font-size:'+(v.length>6?8:14)+'cqw">'+v+'</span></div><div class="note">'+sub+'<br><strong>MENU</strong> Back　<strong>ENTER</strong> OK</div>'
+ if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):sub)
+ html+='<div class="title">'+title+'</div><div class="value"><span style="font-size:'+(v.length>6?8:14)+'cqw">'+v+'</span></div><div class="note">'+sub+'</div>'
  }else if(p===-1){
  html+='<div class="home">'+names.map((n,i)=>'<div class="tile '+(i===pos?'selected':'')+'">'+icons[i]+n+'</div>').join('')+'</div>'
  }else{
@@ -196,7 +199,7 @@ function explain(){
  ['Indirizzo DMX','Seleziona <b>Dmx512</b> e premi <b>ENTER</b>. Con ▲ e ▼ imposti il primo canale che il faro ascolta. Conferma con ENTER.'],
  ['Programmi automatici','Scegli un programma con ▲ e ▼. Premi <b>ENTER</b> e regola la velocità da 0 a 99. La demo simula solo il menu, senza lampeggi.'],
  ['Attivazione sonora','Il faro reale reagisce al suono tramite il microfono. Seleziona una modalità e regola la sensibilità. La demo non usa il microfono.'],
- ['Colore fisso','Con <b>Custom Color</b> regoli i sei LED separatamente. <b>Static Color</b> richiama 32 colori. Lo sfondo mostra una miscela indicativa, con il violetto al posto degli UV.'],
+ ['Colore fisso','Con <b>Custom Color</b> regoli i sei LED separatamente. <b>Static Color</b> richiama 32 colori. Con 00 la luce è spenta. Lo sfondo mostra una miscela indicativa, con il violetto al posto degli UV.'],
  ['Impostazioni','In <b>DMX Channel</b> scegli quanti canali occuperà il faro. La modalità deve coincidere con quella impostata sulla console.'],
  ['Dati del faro','Controlla indirizzo e profilo prima di cercare un guasto nel cablaggio. Temperatura, segnale e batteria sono valori dimostrativi.'],
  ['Miscela manuale','Scegli un colore, premi <b>ENTER</b> e impostalo da 0 a 255. Prova rosso a 255 e verde a 120. Lo sfondo simula la miscela.']
@@ -210,7 +213,7 @@ function explain(){
  if(k==='reset')desc='Seleziona <b>Yes</b> e conferma per riportare il simulatore allo stato iniziale. Puoi anche ricaricare la pagina.'
  let patch=idx===0||idx===4&&k==='ch'||idx===5
  lesson.innerHTML='<div class="eyebrow">Guida alla lezione</div><h2>'+title+'</h2><p>'+desc+'</p>'+(patch?
- '<div class="patch"><div>Profilo <b>'+n+'CH</b>　·　Indirizzo <b>A'+pad(a)+'</b></div>'+(end>512?'<div class="warn">Servirebbe il canale '+end+'. L’universo finisce a 512. Parti al massimo da A'+pad(513-n)+'.</div>':'<div>Canali occupati <b>'+pad(a)+' – '+pad(end)+'</b></div><div>'+(end+n<=512?'Faro successivo indipendente <b>A'+pad(end+1)+'</b>':'Per un altro faro da '+n+' canali serve un altro spazio libero.')+'</div>')+'<p>'+(n===6?'Rosso, verde, blu, bianco, ambra, UV.':'Dimmer, rosso, verde, blu, bianco, ambra, UV, strobo, programma, velocità o selezione colore.')+'</p></div>':'')+
+ '<div class="patch"><div>Profilo <b>'+n+'CH</b>　·　Indirizzo <b>A'+pad(a)+'</b></div>'+(a===0?'<div class="warn">A000 non assegna un canale. Gli indirizzi DMX partono da A001.</div>':end>512?'<div class="warn">Servirebbe il canale '+end+'. L’universo finisce a 512. Parti al massimo da A'+pad(513-n)+'.</div>':'<div>Canali occupati <b>'+pad(a)+' – '+pad(end)+'</b></div><div>'+(end+n<=512?'Faro successivo indipendente <b>A'+pad(end+1)+'</b>':'Per un altro faro da '+n+' canali serve un altro spazio libero.')+'</div>')+'<p>'+(n===6?'Rosso, verde, blu, bianco, ambra, UV.':'Dimmer, rosso, verde, blu, bianco, ambra, UV, strobo, programma, velocità o selezione colore.')+'</p></div>':'')+
  '<div class="patch" style="font-size:.84em">Simulazione offline basata sul menu del beamZ BBP96. Le voci possono variare sul vostro faro.</div>'
 }
 $('#wire').onclick=()=>act('wire')
