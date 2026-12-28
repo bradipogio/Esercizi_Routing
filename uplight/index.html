@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Prova i comandi di un faro uplight con display a colori e impara a impostare indirizzi e profili DMX.">
-<meta name="theme-color" content="#0b0e13">
+<meta name="theme-color" content="#000000">
 <title>Simulatore uplight</title>
 <style>
-*{box-sizing:border-box}html{background:#0b0e13;color-scheme:dark;--wash:68,121,201}body{margin:0;color:#f6f7fa;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse 75% 124% at 50% 110%,rgba(var(--wash),.54),rgba(var(--wash),.13) 55%,transparent 90%),#0b0e13}
+*{box-sizing:border-box}html{background:#000000;color-scheme:dark;--wash:0,0,0}body{margin:0;color:#f6f7fa;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse 75% 124% at 50% 110%,rgba(var(--wash),.54),rgba(var(--wash),.13) 55%,transparent 90%),#000000}
 button{color:inherit;font:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:focus-visible{outline:3px solid #6be5fa;outline-offset:3px}
 header,.row,nav,.control{display:flex;align-items:center}header{justify-content:space-between;padding:18px 3.2vw;gap:12px}
 .sub{font-size:clamp(15px,1.7vw,21px);font-weight:550;color:#e3eaf3}
@@ -139,7 +139,9 @@ function confirmVal(){
  let k=edit.k;state[k]=draft
  if(k==='reset'&&draft){state={...base};path=[];pos=0;active='dmx'}
  if(k.startsWith('mix'))active='mix'
- if(k.startsWith('show')||k.startsWith('sound')||k==='addr')active='dmx'
+ if(k==='addr')active='dmx'
+ if(k.startsWith('show'))active='show'
+ if(k.startsWith('sound'))active='sound'
  if(k==='preset')active='preset'
  edit=null;if(k.startsWith('show'))return;toast(k==='reset'?'Demo':fmtValue(k)+'  ✓')
 }
@@ -147,7 +149,7 @@ function fmtValue(k){let s=[addr,...settings,...shows,...sounds,...custom,lists[
 function act(key,step=1){
  $('#toast').style.display='none'
  if(asleep){wake();return}
- if(key==='wire'){if(get('radio')){state.code=(state.code+1)%7;toast('DMX Code · '+codes[state.code])}else toast('Wireless OFF')}
+ if(key==='wire'){if(state.radio){state.code=(state.code+1)%7;toast('DMX Code · '+codes[state.code])}else toast('Wireless OFF')}
  else if(key==='menu'){if(edit)edit=null;else if(path.length)pos=path.pop().from;else pos=0}
  else if(key==='enter'){if(edit)confirmVal();else openItem(pos)}
  else{
@@ -165,18 +167,18 @@ function mix(){
  return [r+w+a+u*.36,g+w+.48*a,b+w+u].map(n=>Math.min(255,Math.round(n))).join(',')
 }
 function render(){
- let p=page(),arr=list(),pic=p===6?mix():edit?.k==='preset'?palette(draft):active==='mix'?mix():active==='preset'?palette(state.preset):'68,121,201'
+ let p=page(),arr=list(),pic=edit?.k.startsWith('mix')?mix():edit?.k==='preset'?palette(draft):active==='mix'?mix():active==='preset'?palette(state.preset):'0,0,0'
  document.documentElement.style.setProperty('--wash',pic)
- $('#led').style.setProperty('--led',get('radio')?leds[state.code]:'#444')
- $('#wire').title=get('radio')?'Gruppo radio simulato · '+codes[state.code]:'Wireless disattivato'
+ $('#led').style.setProperty('--led',state.radio?leds[state.code]:'#444')
+ $('#wire').title=state.radio?'Gruppo radio simulato · '+codes[state.code]:'Wireless disattivato'
  screenEl.style.opacity=.32+.0068*get('light')
- let html='<div class="status"><span class="bars" style="opacity:'+(get('radio')?1:.25)+'"><i></i><i></i><i></i><i></i></span>'+(get('ir')?'<span class="irbox">IR</span>':'')+(get('temp')?'<span>22°</span>':'')+(get('bat')?'<span class="row">80%<span class="battery"></span></span>':'')+'</div>'
+ let html='<div class="status"><span class="bars" style="opacity:'+(state.radio?1:.25)+'"><i></i><i></i><i></i><i></i></span>'+(get('ir')?'<span class="irbox">IR</span>':'')+(get('temp')?'<span>22°</span>':'')+(get('bat')?'<span class="row">80%<span class="battery"></span></span>':'')+'</div>'
  if(p===1){
  const speed=get(arr[pos].k)
  html+='<div class="modes'+(edit?' editing':'')+'"><div class="heading">Auto Mode</div><div class="heading">Speed</div><div class="programs">'+arr.map((s,i)=>'<div class="'+(pos===i?'chosen':'')+'">'+(i+1)+'.'+s.label+'</div>').join('')+'</div><div class="speed"><span>'+speed+'</span></div></div>'
  }else if(edit){
  let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity':k.startsWith('mix')?'0 – 255':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
- if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+sub
+ if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):sub)
  html+='<div class="title">'+title+'</div><div class="value"><span style="font-size:'+(v.length>6?8:14)+'cqw">'+v+'</span></div><div class="note">'+sub+'<br><strong>MENU</strong> Back　<strong>ENTER</strong> OK</div>'
  }else if(p===-1){
  html+='<div class="home">'+names.map((n,i)=>'<div class="tile '+(i===pos?'selected':'')+'">'+icons[i]+n+'</div>').join('')+'</div>'
