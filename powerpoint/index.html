@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatori per PowerPoint</title>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0b0e13;color:white;font:18px system-ui}
+iframe{position:absolute;top:0;left:0;transform-origin:top left;border:0;display:block}
+#message{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:1rem}
+#message[hidden]{display:none}
+button{color:white;font:inherit;border:1px solid #8793a7;border-radius:8px;background:#1f2937;padding:.5rem 1rem;margin:1rem auto;cursor:pointer}
+</style>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script>if(window.Office)Office.onReady(function(){});</script>
+</head>
+<body>
+<iframe id="app" title="Simulatore interattivo"></iframe>
+<div id="message" role="status"><span>Caricamento del simulatore…</span><button hidden>Riprova</button></div>
+<script>
+const audio=new URLSearchParams(location.search).get("sim")==="audio";
+const frame=document.getElementById("app"), msg=document.getElementById("message");
+const page=audio?"../":"../uplight/";
+frame.title=document.title=audio?"Routing audio":"Uplight";
+function fit(){
+ const w=Math.max(innerWidth,1),h=Math.max(innerHeight,1);
+ const scale=Math.min(w/(audio?1600:820),h/(audio?900:680),audio?2:1.75);
+ frame.style.width=Math.floor(w/scale)+"px";
+ frame.style.height=Math.floor(h/scale)+"px";
+ frame.style.transform="scale("+scale+")";
+}
+fit();window.addEventListener("resize",fit);
+const layoutAudio=`
+ .shell{width:calc(100% - 24px);max-width:1730px;margin:10px auto}
+ .intro,.eyebrow,.legend{display:none}
+ .hero{padding:10px 18px;align-items:center;gap:12px;border-radius:16px}
+ .hero h1{font-size:30px;margin:0}.hero-actions{gap:10px}
+ .layout{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:14px;margin-top:12px}
+ .sidebar{grid-template-columns:1fr;gap:10px;overflow:auto;max-height:calc(100vh - 105px)}
+ .sidebar .panel{grid-column:1!important;padding:14px}
+ .sidebar .panel:nth-child(2){order:4}
+ .stage-frame{margin-top:0}
+ .workspace{min-width:0;max-height:calc(100vh - 100px);overflow:auto}
+ .selection-bar{margin:0 0 8px;padding:8px 14px}
+`;
+const layoutLight=`
+ #full{display:none}
+ header{position:absolute;right:0;top:0;z-index:2;padding:12px}
+ header .sub{display:none}
+ main{padding:16px 0 26px}
+ #unit{width:min(92vw,calc((100vh - 52px)*.91))}
+ .guide #unit{max-width:48vw}
+ aside{padding-top:48px}
+ @media(max-aspect-ratio: 11/10){header{position:static;justify-content:flex-end}#unit{width:min(92vw,calc((100vh - 118px)*.91))}aside{padding-top:0}}
+`;
+let timer;
+function failed(){
+ msg.hidden=false;msg.querySelector("span").textContent="Simulatore non disponibile. Controlla la connessione a Internet.";
+ msg.querySelector("button").hidden=false;
+}
+frame.addEventListener("load",()=>{
+ try{
+ const doc=frame.contentDocument;
+ if(!doc||doc.URL==="about:blank")return;
+ if(!doc.querySelector(audio?"#stage":"#lcd"))return failed();
+ clearTimeout(timer);
+ const style=doc.createElement("style");style.textContent=audio?layoutAudio:layoutLight;doc.head.appendChild(style);
+ frame.contentWindow.dispatchEvent(new Event("resize"));msg.hidden=true;
+ }catch(e){failed()}
+});
+function load(){
+ clearTimeout(timer);msg.hidden=false;msg.querySelector("button").hidden=true;
+ msg.querySelector("span").textContent="Caricamento del simulatore…";
+ timer=setTimeout(failed,15000);frame.src=page;
+}
+msg.querySelector("button").onclick=load;load();
+</script>
+</body></html>
