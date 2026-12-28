@@ -252,11 +252,11 @@ function act(key,step=1){
  $('#toast').style.display='none'
  if(asleep){wake();return}
  if(key==='wire'){if(state.radio)state.code=(state.code+1)%codes.length}
- else if(key==='menu'){if(edit)edit=null;else if(path.length)pos=path.pop().from;else pos=0}
+ else if(key==='menu'){if(edit){edit=null;restoreLight()}else if(path.length)pos=path.pop().from;else pos=0}
  else if(key==='enter'){if(edit)confirmVal();else openItem(pos)}
  else{
  let dir=key==='up'?1:-1
- if(edit){draft=advance(edit,draft,dir*(edit.opts?1:step));driveLight(edit,true)}
+ if(edit){draft=advance(edit,draft,dir*(edit.opts?1:step));driveLight(edit)}
  else{let n=page()===-1?6:list().length;pos=(pos-dir+n)%n}
  }
  wake();render()
@@ -325,18 +325,28 @@ function animateWash(now){
  }
  frame=window.requestAnimationFrame(animateWash)
 }
+let savedLight={key:'',value:0,pic:'0,0,0',time:0}
 function clearWash(){
- updateWash('',0,'0,0,0')
+ savedLight={key:'',value:0,pic:'0,0,0',time:0}
+ restoreLight()
 }
-function driveLight(item,adjusted=false){
- if(programs.includes(item)){
-  active=item.k.startsWith('show')?'show':'sound'
-  state.program=item.k
-  updateWash(item.k,draft)
- }else if(item.k==='preset'){
-  updateWash('',0,palette(draft))
- }else if(item.k.startsWith('mix')&&adjusted){
-  updateWash('',0,mix())
+function restoreLight(){
+ const {key,value,pic,time}=savedLight
+ if(key!==fxKey){fxKey=key;phase=time;lastTime=null}
+ updateWash(key,value,pic)
+}
+function driveLight(item,save=false){
+ const program=programs.includes(item)
+ if(!program&&item.k!=='preset'&&!item.k.startsWith('mix'))return
+ if(fxKey&&fxKey===savedLight.key)savedLight.time=phase
+ const key=program?item.k:''
+ const pic=program?'':item.k==='preset'?palette(draft):mix()
+ updateWash(key,draft,pic)
+ if(!save)return
+ savedLight={key,value:draft,pic,time:phase}
+ if(program){
+  active=key.startsWith('show')?'show':'sound'
+  state.program=key
  }
 }
 function updateWash(key,value,pic){
@@ -369,7 +379,7 @@ function render(){
  html+='<div class="modes'+(edit?' editing':'')+'"><div class="heading">Auto Mode</div><div class="heading">Speed</div><div class="programs">'+arr.map((s,i)=>'<div class="'+(pos===i?'chosen':'')+'">'+(i+1)+'.'+s.label+'</div>').join('')+'</div><div class="speed"><span>'+speed+'</span></div></div>'
  }else if(edit){
  let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity · Ritmo simulato':k.startsWith('mix')?'0 – 255':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
- if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):sub)
+ if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):'RGB '+pic.split(',').join(' · '))
  html+='<div class="title">'+title+'</div><div class="value"><span style="font-size:'+(v.length>6?8:14)+'cqw">'+v+'</span></div><div class="note">'+sub+'</div>'
  }else if(p===-1){
  html+='<div class="home">'+names.map((n,i)=>'<div class="tile '+(i===pos?'selected':'')+'">'+icons[i]+n+'</div>').join('')+'</div>'
@@ -412,6 +422,7 @@ function newRound(){
 }
 function resetPanel(){
  release();clearTimeout(toastTimer);$('#toast').style.display='none'
+ restoreLight()
  state={...initial.state};active=initial.mode;path=[];pos=0;edit=null;draft=0
  outcome='';errors=[];wake();render()
 }
@@ -431,7 +442,7 @@ function guidance(items){
  if(asleep)return 'Premi un tasto per riaccendere il display.'
  if(edit){
  const step=items.find(g=>g.key===edit.k)
- if(programs.includes(edit))return 'Il programma resta acceso anche quando torni al menu. Per cambiare luce, scegli un altro programma o un colore.'
+ if(programs.includes(edit))return 'Stai provando un effetto. MENU ripristina la luce precedente.'
  if(!step)return 'Questo parametro non serve per la prova. Premi <b>MENU</b> per uscire senza salvarlo.'
  const dest=edit.k==='radio'?Number(target.type==='dmx'):target[edit.k]
  const name=edit.k==='radio'?(dest?'ON':'OFF'):edit.k==='preset'?presetName(dest):address(dest)
