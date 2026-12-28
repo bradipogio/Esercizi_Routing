@@ -76,8 +76,14 @@ main{width:min(100%,1860px);margin:auto;display:grid;grid-template-columns:minma
 .task{max-width:455px;justify-self:end;width:100%}.saved{max-width:415px;width:100%}
 .eyebrow{font-size:.77em;font-weight:670;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);display:flex;align-items:center;gap:9px}
 .eyebrow em{color:var(--accent);font-style:normal}
-h1{font-size:clamp(29px,2.7vw,55px);line-height:1.09;letter-spacing:-.04em;margin:.48em 0 .4em;font-weight:670;text-wrap:balance}
-p{margin:.5em 0;color:#e5e6e9;text-wrap:pretty}#brief p{font-size:1.07em}
+p{margin:.5em 0;color:#e5e6e9;text-wrap:pretty}
+#brief{container-type:inline-size}
+#brief h1{font-size:clamp(25px,9.3cqi,40px);font-weight:760;line-height:1.13;letter-spacing:-.036em;margin:.62em 0 .45em;text-wrap:balance}
+#brief strong{display:flex;align-items:center;font-size:clamp(32px,15cqi,62px);font-weight:820;line-height:1.1;letter-spacing:-.045em;white-space:nowrap;color:white}
+#brief .dot{width:.68em;height:.68em;margin-right:.31em;box-shadow:0 0 0 1px #ffffff69}
+#brief p{font-size:clamp(20px,7.3cqi,30px);font-weight:650;line-height:1.24;letter-spacing:-.022em;color:#e9eaee;margin:.64em 0 0}
+#brief .request{display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(18px,7.3cqi,30px);font-weight:650;letter-spacing:-.025em;gap:.3em;line-height:1.28;margin-top:.38em}
+#brief .request strong{font-size:clamp(24px,10.6cqi,47px);font-variant-numeric:tabular-nums}
 .dot{width:.82em;height:.82em;vertical-align:-.01em;display:inline-block;border-radius:50%;margin-right:.4em;box-shadow:0 0 0 1px #ffffff42;flex-shrink:0}
 #checks:not(:empty),#result:not(:empty){border-top:1px solid var(--stroke);padding-top:1.15em;margin-top:1.35em}
 .goal{display:flex;align-items:center;gap:10px;font-weight:530;line-height:1.3;margin-top:.85em}
@@ -115,7 +121,7 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  main,body.hard main{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);padding:22px 4vw 30px;gap:28px 4vw;align-content:start}
  #unit,body.hard #unit{width:100%;min-width:0;align-self:start;grid-row:1/3;grid-column:2;position:sticky;top:24px}
  .task,.saved{align-self:start;font-size:15px;max-width:none;grid-column:1}
- h1{font-size:26px}.goal{margin-top:.65em}#actions{margin-top:1em}#actions button{height:2.75em}
+ .goal{margin-top:.65em}#actions{margin-top:1em}#actions button{height:2.75em}
  #coach{margin-top:.5em}#values dl div{padding:.55em 0}
 }
 @media(max-width:680px){
@@ -127,8 +133,11 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  #unit,body.hard #unit{order:3;position:relative;align-self:center;top:0;width:min(85vw,51dvh);min-width:min(270px,90vw)}
  #actions,#result,.saved{width:100%}#actions{order:6;margin:0}#result:not(:empty){order:5;margin:0;padding:.6em 0 0}
  .saved{display:contents}#values{width:100%;order:7}#coach{margin:0;width:100%;order:4;padding:10px 13px}
- #coach .eyebrow{display:none}#coach p{margin:0}#brief p{margin:5px 0 0;font-size:15px;line-height:1.4}
- h1{font-size:24px;margin:5px 0 0}.summary{order:8;margin:0}
+ #coach .eyebrow{display:none}#coach p{margin:0}
+ #brief h1{font-size:clamp(22px,6.6vw,31px);margin:7px 0 5px}
+ #brief strong{font-size:clamp(32px,9.5vw,45px)}#brief p{font-size:clamp(18px,4.8vw,23px);margin-top:5px}
+ #brief .request{font-size:19px;justify-content:flex-start;gap:.65em;margin-top:3px}
+ #brief .request strong{font-size:26px}#brief .request span{min-width:4.15em}.summary{order:8;margin:0}
  .tick{width:1.25em;height:1.25em}
 }
 </style>
@@ -338,8 +347,10 @@ function explain(){
  $('#easy').setAttribute('aria-pressed',String(!hard))
  $('#hard').setAttribute('aria-pressed',String(hard))
  const intro=target.tutorial&&!hard?'Tutorial':isDmx?'Regia luci':'Luce a batteria'
- const booking=isDmx?'Il tecnico luci vuole controllare il faro in DMX wireless. Usa il gruppo <b>'+group(target.code)+'</b> e l’indirizzo <b>'+address(target.addr)+'</b>.':'Per la cena serve il preset <b>'+color(target.preset)+'</b> fisso. Il faro va a batteria. Risparmia energia.'
- $('#brief').innerHTML='<div class="eyebrow"><em>Prova '+pad(serial,2)+'</em> / '+intro+'</div><h1>'+(isDmx?'Collega il faro':'Prepara il faro')+'</h1><p>'+booking+'</p>'
+ const booking=isDmx?
+ '<h1>Imposta il DMX wireless</h1><div class="request"><span>Gruppo</span><strong>'+group(target.code)+'</strong></div><div class="request"><span>Indirizzo</span><strong>'+address(target.addr)+'</strong></div>':
+ '<h1>Imposta il preset fisso</h1><strong>'+color(target.preset)+'</strong><p>Risparmia batteria per tutta la cena.</p>'
+ $('#brief').innerHTML='<div class="eyebrow"><em>Prova '+pad(serial,2)+'</em> / '+intro+'</div>'+booking
  $('#checks').innerHTML=hard||outcome?'':'<div class="eyebrow">Obiettivi · '+matched+' su '+items.length+'</div>'+items.map(x=>'<div class="goal '+(x.ok?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.ok?checkIcon:'')+'</span><span>'+x.label+'</span></div>').join('')
  $('.saved').hidden=hard
  if(!hard){
