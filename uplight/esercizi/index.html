@@ -124,6 +124,7 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  .goal{margin-top:.65em}#actions{margin-top:1em}#actions button{height:2.75em}
  #coach{margin-top:.5em}#values dl div{padding:.55em 0}
 }
+@media(max-width:355px){.word svg{display:none}.switch button{padding:0 9px}}
 @media(max-width:680px){
  header{gap:8px}.word svg{width:26px}.word{gap:4px}#skip{font-size:13px;padding:0 10px;gap:5px}
  main,body.hard main{display:flex;flex-direction:column;gap:18px;padding:16px 4vw 30px;justify-content:flex-start}
@@ -161,7 +162,7 @@ body.guide:before,body.practice:before{opacity:.54}
 <body class="practice">
 <header>
 <div class="word"><svg viewBox="0 0 34 32" width="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 6l5 13M17 3v15M27 6l-5 13"/><rect x="7" y="23" width="20" height="5" rx="2"/></svg>Uplight <span>Esercizi</span></div>
-<div class="switch" aria-label="Difficoltà"><button id="easy" aria-pressed="true">Facile</button><button id="hard" aria-pressed="false">Difficile</button></div>
+<div class="switch" aria-label="Modalità di pratica"><button id="easy" aria-pressed="true">Tutorial</button><button id="hard" aria-pressed="false">Esercizio</button></div>
 <nav>
 <select id="type" title="Tipo di prova" aria-label="Tipo di prova"><option value="all">Prove miste</option><option value="static">Colore fisso</option><option value="dmx">DMX wireless</option></select>
 <button class="control" id="skip" title="Genera una nuova prova"><svg viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1 5-4m4-6q2-2 4-2h3m-4-4 4 4-4 4"/></svg><span>Nuova prova</span></button>
@@ -229,18 +230,16 @@ function list(){return page()===5?info():lists[page()]||[]}
 function fmt(s,n){return s===addr?'A'+pad(n):s.opts?s.opts[n]:s.k==='preset'?'Color '+pad(n,2):String(n)+s.unit}
 function toast(msg){clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').style.display='block';toastTimer=setTimeout(()=>$('#toast').style.display='none',1350)}
 function wake(){clearTimeout(sleepTimer);asleep=false;$('#screen').style.visibility='visible';let secs=[0,5,10,15,30][state.lcd];if(secs)sleepTimer=setTimeout(()=>{asleep=true;$('#screen').style.visibility='hidden'},secs*1000)}
-function change(s){edit=s;draft=state[s.k]}
+function change(s){edit=s;draft=state[s.k];driveLight(s)}
 function openItem(i){
  if(page()===-1){pos=i;if(i===0)change(addr);else{path.push({id:i,from:i});pos=0}}
  else{pos=i;let item=list()[pos];if(item.next){path.push({id:item.next,from:pos});pos=0}else if(item.k)change(item)}
 }
 function confirmVal(){
- let k=edit.k;state[k]=draft
- if(k==='reset'&&draft){state={...base,code:state.code};path=[];pos=0;active='dmx'}
+ let k=edit.k;driveLight(edit,true);state[k]=draft
+ if(k==='reset'&&draft){clearWash();state={...base,code:state.code};path=[];pos=0;active='dmx'}
  if(k.startsWith('mix'))active='mix'
  if(k==='addr')active='dmx'
- if(k.startsWith('show')){active='show';state.program=k}
- if(k.startsWith('sound')){active='sound';state.program=k}
  if(k==='preset')active='preset'
  edit=null
 }
@@ -257,7 +256,7 @@ function act(key,step=1){
  else if(key==='enter'){if(edit)confirmVal();else openItem(pos)}
  else{
  let dir=key==='up'?1:-1
- if(edit){draft=advance(edit,draft,dir*(edit.opts?1:step))}
+ if(edit){draft=advance(edit,draft,dir*(edit.opts?1:step));driveLight(edit,true)}
  else{let n=page()===-1?6:list().length;pos=(pos-dir+n)%n}
  }
  wake();render()
@@ -269,7 +268,7 @@ function mix(){
  let [r,g,b,w,a,u]=custom.map(s=>get(s.k))
  return [r+w+a+u*.36,g+w+.48*a,b+w+u].map(n=>Math.min(255,Math.round(n))).join(',')
 }
-// The LCD previews an edit. Only ENTER changes the saved program.
+// Light output is independent of the current LCD page and of the exercise checks.
 const programs=[...shows,...sounds]
 const wheel=[[30,75,255],[149,27,255],[255,17,161],[255,64,16],[255,164,9],[32,232,96],[0,203,255]]
 const blend=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k)
@@ -326,9 +325,21 @@ function animateWash(now){
  }
  frame=window.requestAnimationFrame(animateWash)
 }
-function updateWash(pic){
- const preview=edit&&programs.includes(edit)
- const key=preview?edit.k:edit&&(edit.k==='preset'||edit.k.startsWith('mix'))?'':active==='show'||active==='sound'?state.program:''
+function clearWash(){
+ updateWash('',0,'0,0,0')
+}
+function driveLight(item,adjusted=false){
+ if(programs.includes(item)){
+  active=item.k.startsWith('show')?'show':'sound'
+  state.program=item.k
+  updateWash(item.k,draft)
+ }else if(item.k==='preset'){
+  updateWash('',0,palette(draft))
+ }else if(item.k.startsWith('mix')&&adjusted){
+  updateWash('',0,mix())
+ }
+}
+function updateWash(key,value,pic){
  if(key!==fxKey){phase=0;lastTime=null;fxKey=key}
  pauseButton.hidden=!key
  if(!key||paused){
@@ -336,7 +347,7 @@ function updateWash(pic){
   frame=null;lastTime=null
  }
  if(!key){paint(pic);return}
- level=get(key)
+ level=value
  const label=paused?'Riprendi effetti':'Pausa effetti'
  pauseButton.title=label
  pauseButton.setAttribute('aria-label',label)
@@ -345,11 +356,10 @@ function updateWash(pic){
  paint(fxColor(key,paused&&key==='show3' ? .08 : phase,level))
  if(!paused&&frame===null&&window.requestAnimationFrame)frame=window.requestAnimationFrame(animateWash)
 }
-pauseButton.onclick=()=>{paused=!paused;updateWash('0,0,0')}
-motionPref?.addEventListener?.('change',e=>{if(e.matches){paused=true;if(fxKey)updateWash('0,0,0')}})
+pauseButton.onclick=()=>{paused=!paused;updateWash(fxKey,level,lastRGB)}
+motionPref?.addEventListener?.('change',e=>{if(e.matches){paused=true;if(fxKey)updateWash(fxKey,level,lastRGB)}})
 function render(){
- let p=page(),arr=list(),pic=edit?.k.startsWith('mix')?mix():edit?.k==='preset'?palette(draft):active==='mix'?mix():active==='preset'?palette(state.preset):'0,0,0'
- updateWash(pic)
+ let p=page(),arr=list(),pic=edit?.k.startsWith('mix')?mix():edit?.k==='preset'?palette(draft):'0,0,0'
  $('#led').style.setProperty('--led',state.radio?leds[state.code]:'#444')
  $('#wire').title=state.radio?'Gruppo radio simulato · '+codes[state.code]:'Wireless disattivato'
  screenEl.style.opacity=.32+.0068*get('light')
@@ -397,6 +407,7 @@ function newRound(){
  target={type,preset,code,addr:addrGoal,tutorial}
  initial={state:{...base,radio,code:oldCode,addr:type==='dmx'?old:pick([1,7,13,25,37,61,101,121]),preset:start,ch:pick([0,1])},mode:prevMode}
  serial++;attempts=0
+ clearWash()
  resetPanel()
 }
 function resetPanel(){
@@ -420,6 +431,7 @@ function guidance(items){
  if(asleep)return 'Premi un tasto per riaccendere il display.'
  if(edit){
  const step=items.find(g=>g.key===edit.k)
+ if(programs.includes(edit))return 'Il programma resta acceso anche quando torni al menu. Per cambiare luce, scegli un altro programma o un colore.'
  if(!step)return 'Questo parametro non serve per la prova. Premi <b>MENU</b> per uscire senza salvarlo.'
  const dest=edit.k==='radio'?Number(target.type==='dmx'):target[edit.k]
  const name=edit.k==='radio'?(dest?'ON':'OFF'):edit.k==='preset'?presetName(dest):address(dest)
@@ -446,7 +458,7 @@ function explain(){
  $('#unit').inert=!!outcome
  $('#easy').setAttribute('aria-pressed',String(!hard))
  $('#hard').setAttribute('aria-pressed',String(hard))
- const intro=target.tutorial&&!hard?'Tutorial':isDmx?'Regia luci':'Luce a batteria'
+ const intro=isDmx?'Regia luci':'Luce a batteria'
  const booking=isDmx?
  '<h1>Imposta il DMX wireless</h1><div class="request"><span>Gruppo</span><strong>'+group(target.code)+'</strong></div><div class="request"><span>Indirizzo</span><strong>'+address(target.addr)+'</strong></div>':
  '<h1>Imposta il preset fisso</h1><strong>'+color(target.preset)+'</strong><p>Risparmia batteria per tutta la cena.</p>'
