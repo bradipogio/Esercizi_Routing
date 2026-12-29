@@ -57,6 +57,17 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(22p
 .modes .speed{border-left:.57cqw solid #ddf5ff;margin-top:-12.4cqw;padding-top:12.4cqw;margin-left:-.68cqw;display:grid;place-items:center;font-size:14.5cqw;letter-spacing:-.8cqw}
 .speed span{padding:1cqw 1.4cqw 1cqw .65cqw}
 .modes.editing .chosen{background:none;color:var(--yellow);box-shadow:inset 0 0 0 .45cqw #ff6257;text-shadow:inherit}
+.mixBank{height:56cqw;display:grid;grid-template-rows:8cqw repeat(6,minmax(0,1fr));gap:.5cqw;padding:.7cqw 0 .35cqw;color:var(--yellow);font-size:calc(5.2 * var(--panel-em,1cqw));line-height:1}
+.mixHead{display:flex;align-items:center;justify-content:space-between;padding:0 1.55cqw;background:var(--ice);color:#354060;text-shadow:none}
+.mixChip{width:26cqw;height:5.1cqw;box-shadow:0 0 0 .33cqw #354060}
+.mixRow{display:grid;grid-template-columns:9cqw minmax(0,1fr) 13.2cqw;align-items:center;gap:1cqw}
+.mixRow span{text-align:center}
+.mixRow b{font-weight:inherit;text-align:right;padding:.45cqw 1.45cqw .45cqw 0}
+.mixTrack{height:4.7cqw;background:#141622;box-shadow:0 0 0 .32cqw var(--led-color);overflow:hidden}
+.mixTrack i{display:block;height:100%;background:var(--led-color)}
+.mixRow.selected,.mixBank.editing .selected b{background:linear-gradient(#d94a3f,var(--red));color:#fffa99;text-shadow:0 .2cqw .15cqw #772720}
+.mixBank.editing .selected{background:none;box-shadow:inset 0 0 0 .42cqw #ff6257;text-shadow:inherit}
+.mixBank.editing .selected b{align-self:stretch;display:grid;align-items:center}
 .value span{padding:.6cqw 2cqw}
 .item b:empty:after{content:"›"}.swatch{display:inline-block;width:4cqw;height:4cqw;border-radius:50%;margin-right:1.5cqw;box-shadow:0 0 0 .28cqw #ffffff7d;vertical-align:middle}
 .value{height:28cqw;display:flex;align-items:center;justify-content:space-evenly;font-size:14cqw;color:#fff;letter-spacing:-.45cqw}
@@ -348,7 +359,7 @@ body:has(#intro[open]){overflow:hidden}
  </div>
  <div class="introBody" aria-live="polite">
   <h2 id="introTitle" tabindex="-1">Colore fisso a batteria</h2>
-  <p id="introLead">Gli uplight hanno tante funzioni. Qui ti alleni su due richieste tipiche. La prima è impostare un colore fisso e risparmiare batteria spegnendo il DMX wireless.</p>
+  <p id="introLead">Le uplights hanno tante funzioni. Qui ti alleni su due richieste tipiche. La prima è impostare un colore fisso e risparmiare batteria spegnendo il DMX wireless.</p>
   <div id="introStatic">
    <ol>
     <li>In <b>Set</b> metti <b>2.4G Wireless</b> su <b>OFF</b>. Così il faro non riceve comandi DMX via radio.</li>
@@ -439,6 +450,14 @@ function palette(n){if(n===0)return '0,0,0';let arr=['255,0,0','0,255,0','0,0,25
 function mix(){
  let [r,g,b,w,a,u]=custom.map(s=>get(s.k))
  return [r+w+a+u*.36,g+w+.48*a,b+w+u].map(n=>Math.min(255,Math.round(n))).join(',')
+}
+function mixPanel(){
+ const channels=custom.map((channel,i)=>{
+  const value=get(channel.k),label=i===5?'UV':channel.label[0]
+  return '<div class="mixRow'+(i===pos?' selected':'')+'" style="--led-color:'+channel.dot+'">'+
+   '<span>'+label+'</span><div class="mixTrack" aria-hidden="true"><i style="width:'+(value*100/255)+'%"></i></div><b>'+value+'</b></div>'
+ })
+ return '<div class="mixBank'+(edit?' editing':'')+'"><div class="mixHead">Custom Color<i class="mixChip" style="background:rgb('+mix()+')"></i></div>'+channels.join('')+'</div>'
 }
 // Light output is independent of the current LCD page and of the exercise checks.
 const programs=[...shows,...sounds]
@@ -545,17 +564,19 @@ function updateWash(key,value,pic){
 pauseButton.onclick=()=>{paused=!paused;updateWash(fxKey,level,lastRGB)}
 motionPref?.addEventListener?.('change',e=>{if(e.matches){paused=true;if(fxKey)updateWash(fxKey,level,lastRGB)}})
 function render(){
- let p=page(),arr=list(),pic=edit?.k.startsWith('mix')?mix():edit?.k==='preset'?palette(draft):'0,0,0'
+ let p=page(),arr=list(),pic=edit?.k==='preset'?palette(draft):'0,0,0'
  $('#led').style.setProperty('--led',state.radio?leds[state.code]:'#444')
  $('#wire').title=state.radio?'Gruppo radio simulato · '+codes[state.code]:'Wireless disattivato'
  screenEl.style.opacity=.32+.0068*get('light')
  let html='<div class="status"><span class="bars" style="opacity:'+(state.radio?1:.25)+'"><i></i><i></i><i></i><i></i></span>'+(get('ir')?'<span class="irbox">IR</span>':'')+(get('temp')?'<span>22°</span>':'')+(get('bat')?'<span class="row">80%<span class="battery"></span></span>':'')+'</div>'
- if(p===1){
+ if(p===6){
+ html+=mixPanel()
+ }else if(p===1){
  const speed=get(arr[pos].k)
  html+='<div class="modes'+(edit?' editing':'')+'"><div class="heading">Auto Mode</div><div class="heading">Speed</div><div class="programs">'+arr.map((s,i)=>'<div class="'+(pos===i?'chosen':'')+'">'+(i+1)+'.'+s.label+'</div>').join('')+'</div><div class="speed"><span>'+speed+'</span></div></div>'
  }else if(edit){
- let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity · Ritmo simulato':k.startsWith('mix')?'0 – 255':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
- if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):'RGB '+pic.split(',').join(' · '))
+ let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity · Ritmo simulato':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
+ if(k==='preset')sub=swatch('rgb('+pic+')')+({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub)
  html+='<div class="title">'+title+'</div><div class="value"><span style="font-size:'+(v.length>6?8:14)+'cqw">'+v+'</span></div><div class="note">'+sub+'</div>'
  }else if(p===-1){
  html+='<div class="home">'+names.map((n,i)=>'<div class="tile '+(i===pos?'selected':'')+'">'+icons[i]+n+'</div>').join('')+'</div>'
@@ -723,7 +744,7 @@ function introPage(second){
  introDialog.classList.toggle('radioScene',second)
  $('#introCount').textContent=second?'2 di 2':'1 di 2'
  $('#introTitle').textContent=second?'DMX wireless dalla regia':'Colore fisso a batteria'
- $('#introLead').textContent=second?'Il tecnico luci vuole cambiare colore e intensità dalla console, senza stendere cavi DMX. Chiedigli il gruppo radio e l’indirizzo del faro.':'Gli uplight hanno tante funzioni. Qui ti alleni su due richieste tipiche. La prima è impostare un colore fisso e risparmiare batteria spegnendo il DMX wireless.'
+ $('#introLead').textContent=second?'Il tecnico luci vuole cambiare colore e intensità dalla console, senza stendere cavi DMX. Chiedigli il gruppo radio e l’indirizzo del faro.':'Le uplights hanno tante funzioni. Qui ti alleni su due richieste tipiche. La prima è impostare un colore fisso e risparmiare batteria spegnendo il DMX wireless.'
  $('#introStatic').hidden=second
  $('#introRadio').hidden=!second
  $('#introBack').hidden=!second
