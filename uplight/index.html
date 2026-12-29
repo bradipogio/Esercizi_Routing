@@ -57,6 +57,17 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(22p
 .modes .speed{border-left:.57cqw solid #ddf5ff;margin-top:-12.4cqw;padding-top:12.4cqw;margin-left:-.68cqw;display:grid;place-items:center;font-size:14.5cqw;letter-spacing:-.8cqw}
 .speed span{padding:1cqw 1.4cqw 1cqw .65cqw}
 .modes.editing .chosen{background:none;color:var(--yellow);box-shadow:inset 0 0 0 .45cqw #ff6257;text-shadow:inherit}
+.mixBank{height:56cqw;display:grid;grid-template-rows:8cqw repeat(6,minmax(0,1fr));gap:.5cqw;padding:.7cqw 0 .35cqw;color:var(--yellow);font-size:calc(5.2 * var(--panel-em,1cqw));line-height:1}
+.mixHead{display:flex;align-items:center;justify-content:space-between;padding:0 1.55cqw;background:var(--ice);color:#354060;text-shadow:none}
+.mixChip{width:26cqw;height:5.1cqw;box-shadow:0 0 0 .33cqw #354060}
+.mixRow{display:grid;grid-template-columns:9cqw minmax(0,1fr) 13.2cqw;align-items:center;gap:1cqw}
+.mixRow span{text-align:center}
+.mixRow b{font-weight:inherit;text-align:right;padding:.45cqw 1.45cqw .45cqw 0}
+.mixTrack{height:4.7cqw;background:#141622;box-shadow:0 0 0 .32cqw var(--led-color);overflow:hidden}
+.mixTrack i{display:block;height:100%;background:var(--led-color)}
+.mixRow.selected,.mixBank.editing .selected b{background:linear-gradient(#d94a3f,var(--red));color:#fffa99;text-shadow:0 .2cqw .15cqw #772720}
+.mixBank.editing .selected{background:none;box-shadow:inset 0 0 0 .42cqw #ff6257;text-shadow:inherit}
+.mixBank.editing .selected b{align-self:stretch;display:grid;align-items:center}
 .value span{padding:.6cqw 2cqw}
 .item b:empty:after{content:"›"}.swatch{display:inline-block;width:4cqw;height:4cqw;border-radius:50%;margin-right:1.5cqw;box-shadow:0 0 0 .28cqw #ffffff7d;vertical-align:middle}
 .value{height:28cqw;display:flex;align-items:center;justify-content:space-evenly;font-size:14cqw;color:#fff;letter-spacing:-.45cqw}
@@ -208,6 +219,14 @@ function mix(){
  let [r,g,b,w,a,u]=custom.map(s=>get(s.k))
  return [r+w+a+u*.36,g+w+.48*a,b+w+u].map(n=>Math.min(255,Math.round(n))).join(',')
 }
+function mixPanel(){
+ const channels=custom.map((channel,i)=>{
+  const value=get(channel.k),label=i===5?'UV':channel.label[0]
+  return '<div class="mixRow'+(i===pos?' selected':'')+'" style="--led-color:'+channel.dot+'">'+
+   '<span>'+label+'</span><div class="mixTrack" aria-hidden="true"><i style="width:'+(value*100/255)+'%"></i></div><b>'+value+'</b></div>'
+ })
+ return '<div class="mixBank'+(edit?' editing':'')+'"><div class="mixHead">Custom Color<i class="mixChip" style="background:rgb('+mix()+')"></i></div>'+channels.join('')+'</div>'
+}
 // Light output is independent of the current LCD page and of the exercise checks.
 const programs=[...shows,...sounds]
 const wheel=[[30,75,255],[149,27,255],[255,17,161],[255,64,16],[255,164,9],[32,232,96],[0,203,255]]
@@ -313,17 +332,19 @@ function updateWash(key,value,pic){
 pauseButton.onclick=()=>{paused=!paused;updateWash(fxKey,level,lastRGB)}
 motionPref?.addEventListener?.('change',e=>{if(e.matches){paused=true;if(fxKey)updateWash(fxKey,level,lastRGB)}})
 function render(){
- let p=page(),arr=list(),pic=edit?.k.startsWith('mix')?mix():edit?.k==='preset'?palette(draft):'0,0,0'
+ let p=page(),arr=list(),pic=edit?.k==='preset'?palette(draft):'0,0,0'
  $('#led').style.setProperty('--led',state.radio?leds[state.code]:'#444')
  $('#wire').title=state.radio?'Gruppo radio simulato · '+codes[state.code]:'Wireless disattivato'
  screenEl.style.opacity=.32+.0068*get('light')
  let html='<div class="status"><span class="bars" style="opacity:'+(state.radio?1:.25)+'"><i></i><i></i><i></i><i></i></span>'+(get('ir')?'<span class="irbox">IR</span>':'')+(get('temp')?'<span>22°</span>':'')+(get('bat')?'<span class="row">80%<span class="battery"></span></span>':'')+'</div>'
- if(p===1){
+ if(p===6){
+ html+=mixPanel()
+ }else if(p===1){
  const speed=get(arr[pos].k)
  html+='<div class="modes'+(edit?' editing':'')+'"><div class="heading">Auto Mode</div><div class="heading">Speed</div><div class="programs">'+arr.map((s,i)=>'<div class="'+(pos===i?'chosen':'')+'">'+(i+1)+'.'+s.label+'</div>').join('')+'</div><div class="speed"><span>'+speed+'</span></div></div>'
  }else if(edit){
- let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity · Ritmo simulato':k.startsWith('mix')?'0 – 255':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
- if(k==='preset'||k.startsWith('mix'))sub=swatch('rgb('+pic+')')+(k==='preset'?({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub):'RGB '+pic.split(',').join(' · '))
+ let k=edit.k,v=fmt(edit,draft),title=edit.label,sub=k==='addr'?'DMX Address · '+count()+'CH':k.startsWith('show')?'Speed':k.startsWith('sound')?'Sensitivity · Ritmo simulato':k==='preset'?'Static Color':k==='reset'?'Ripristina la demo?':k==='ch'?'Channel Mode':''
+ if(k==='preset')sub=swatch('rgb('+pic+')')+({0:'Spento',1:'Rosso',3:'Blu',5:'Ambra'}[draft]||sub)
  html+='<div class="title">'+title+'</div><div class="value"><span style="font-size:'+(v.length>6?8:14)+'cqw">'+v+'</span></div><div class="note">'+sub+'</div>'
  }else if(p===-1){
  html+='<div class="home">'+names.map((n,i)=>'<div class="tile '+(i===pos?'selected':'')+'">'+icons[i]+n+'</div>').join('')+'</div>'
@@ -341,10 +362,10 @@ function explain(){
  ['Indirizzo DMX','Seleziona <b>Dmx512</b> e premi <b>ENTER</b>. Con ▲ e ▼ imposti il primo canale che il faro ascolta. Conferma con ENTER.'],
  ['Programmi automatici','Scegli un programma con ▲ e ▼. Premi <b>ENTER</b> e regola la velocità da 0 a 99. Il programma confermato resta attivo quando esci dal menu.'],
  ['Attivazione sonora','Il faro reale reagisce al suono tramite il microfono. Seleziona una modalità e regola la sensibilità. La demo non usa il microfono.'],
- ['Colore fisso','Con <b>Custom Color</b> regoli i sei LED separatamente. <b>Static Color</b> richiama 32 colori. Con 00 la luce è spenta. Lo sfondo mostra una miscela indicativa, con il violetto al posto degli UV.'],
+ ['Colore fisso','Con <b>Custom Color</b> misceli i sei canali R, G, B, W, A e UV. <b>Static Color</b> richiama 32 colori. Con 00 la luce è spenta. Lo sfondo mostra una miscela indicativa, con il violetto al posto degli UV.'],
  ['Impostazioni','In <b>DMX Channel</b> scegli quanti canali occuperà il faro. La modalità deve coincidere con quella impostata sulla console.'],
  ['Dati del faro','Controlla indirizzo e profilo prima di cercare un guasto nel cablaggio. Temperatura, segnale e batteria sono valori dimostrativi.'],
- ['Miscela manuale','Regola Red a 150 e conferma con <b>ENTER</b>. Aggiungi Green con le frecce. <b>MENU</b> annulla solo il canale in modifica. Lo sfondo simula la miscela.']
+ ['Miscela manuale','Scegli un canale con ▲ e ▼. Premi <b>ENTER</b>, regola il livello da 0 a 255 e premi di nuovo <b>ENTER</b> per salvarlo. <b>MENU</b> annulla la modifica. W è il bianco, A l’ambra e UV è simulato in violetto. Lo sfondo simula la miscela.']
  ][idx]
  if(idx===1&&page()===1){
   title=shows[pos].label
@@ -391,6 +412,11 @@ document.addEventListener('keydown',e=>{
  let key=e.key.toLowerCase()
  if(key==='g'||key==='f'){e.preventDefault();if(!e.repeat)$(key==='g'?'#guide':'#full').click();return}
 })
+if(window.location?.hash==='#mix'){
+ Object.assign(state,{mix0:255,mix2:120,mix4:200})
+ openItem(3);openItem(0);pos=2
+ change(custom[pos]);confirmVal()
+}
 render()
 </script>
 </body></html>
