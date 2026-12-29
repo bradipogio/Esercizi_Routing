@@ -140,11 +140,14 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  #unit,body.hard #unit{top:8px}
  #brief>:not(.compactBrief),.fullGoal,#checks .eyebrow,#coach .eyebrow{display:none}
  .shortGoal,.roundNum{display:inline}
- .compactBrief{display:flex;align-items:center;justify-content:space-between;gap:7px;line-height:1.04;font-size:clamp(16px,4.6vw,19px);font-weight:690;letter-spacing:-.03em}
- .compactBrief small{display:block;color:#dbdee4;font-size:13px;font-weight:500;letter-spacing:0;margin-top:3px}
- #brief .compactBrief strong{font-size:clamp(24px,7vw,32px);line-height:1.1}
- #brief .compactBrief strong+strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,5.6vw,25px)}
- .compactBrief:has(strong+strong)>div{max-width:4.7em;font-size:16px}
+ .compactBrief{display:flex;align-items:stretch;justify-content:space-between;gap:6px;line-height:1.08;letter-spacing:-.03em}
+ .compactBrief>div,#brief .compactBrief h1{display:grid;grid-template-rows:auto 1fr;align-items:center;gap:3px;margin:0}
+ #brief .compactBrief h1{font-size:clamp(13px,4.35cqi,18px);font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+ .compactBrief small{color:#d6d9df;font-size:clamp(11px,3.55cqi,14px);font-weight:560;letter-spacing:0;line-height:1.15}
+ .compactBrief h1 small{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.075em}
+ .compactBrief>div:last-child{justify-items:end}
+ #brief .compactBrief strong{font-size:clamp(18px,6.65cqi,32px);line-height:1.04}
+ #brief .compactBrief>div+div strong{font-variant-numeric:tabular-nums;font-size:clamp(17px,5.9cqi,27px)}
  #checks:not(:empty){border:0;padding:0;margin:0}
  #checks{display:flex;flex-wrap:wrap;gap:4px 12px}
  .goal{margin:0;gap:5px;font-size:14px;white-space:nowrap}
@@ -201,9 +204,6 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  #unit,body.hard #unit{width:100%;top:6px;grid-column:2}
  #coach{padding:6px 9px;font-size:14px}
  #actions button{height:40px;font-size:15px}
- #brief .compactBrief strong{font-size:22px}
- #brief .compactBrief strong+strong{font-size:19px}
- .compactBrief{font-size:17px}
  .goal{font-size:13px}
 }
 /* A wall wash with two narrow pools at floor level. No light means black. */
@@ -645,14 +645,13 @@ function explain(){
  $('#unit').inert=!!outcome
  $('#easy').setAttribute('aria-pressed',String(!hard))
  $('#hard').setAttribute('aria-pressed',String(hard))
- const intro=isDmx?'Regia luci':'Luce a batteria'
  const booking=isDmx?
  '<h1>Imposta il DMX wireless</h1><div class="request"><span>Gruppo</span><strong>'+group(target.code)+'</strong></div><div class="request"><span>Indirizzo</span><strong>'+address(target.addr)+'</strong></div>':
  '<h1>Imposta il preset fisso</h1><strong>'+color(target.preset)+'</strong><p>Risparmia batteria per tutta la cena.</p>'
- const compact=isDmx?
- '<div class="compactBrief"><div>DMX wireless</div><strong>'+group(target.code)+'</strong><strong>'+address(target.addr)+'</strong></div>':
- '<div class="compactBrief"><div>Preset fisso<small>Risparmia batteria</small></div><strong>'+color(target.preset)+'</strong></div>'
- $('#brief').innerHTML=compact+'<div class="eyebrow"><em>Prova '+pad(serial,2)+'</em> / '+intro+'</div>'+booking
+ const compact='<div class="compactBrief"><h1><small>Richiesta</small>'+(isDmx?'DMX wireless':'Risparmia batteria')+'</h1>'+
+ (isDmx?'<div><small>Gruppo</small><strong>'+group(target.code)+'</strong></div><div><small>Indirizzo</small><strong>'+address(target.addr)+'</strong></div>':
+ '<div><small>Preset fisso</small><strong>'+color(target.preset)+'</strong></div>')+'</div>'
+ $('#brief').innerHTML=compact+'<div class="eyebrow"><em>Richiesta</em> / Prova '+pad(serial,2)+'</div>'+booking
  const shortGoal={radio:'Wireless '+(isDmx?'ON':'OFF'),preset:presetName(target.preset),code:codes[target.code],addr:address(target.addr)}
  $('#checks').innerHTML=hard||outcome?'':'<div class="eyebrow">Obiettivi · '+matched+' su '+items.length+'</div>'+items.map(x=>'<div class="goal '+(x.ok?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.ok?checkIcon:'')+'</span><span class="fullGoal">'+x.label+'</span><span class="shortGoal">'+shortGoal[x.key]+'</span></div>').join('')
  $('.saved').hidden=hard
