@@ -33,7 +33,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(22p
 .home{display:grid;grid-template-columns:repeat(3,1fr);height:56.2cqw;align-items:center}
 .tile{display:grid;gap:1.45cqw;justify-items:center;align-content:center;padding:0;height:100%;font-size:4.75cqw;text-shadow:inherit;letter-spacing:-.28cqw}
 .art{width:20.2cqw;height:15.8cqw;display:grid;place-items:center;position:relative;border-radius:.3cqw;box-shadow:inset 0 0 1.8cqw #ffffffa6,0 0 .5cqw #aaa8}
-.tile.selected .art{outline:.92cqw dashed #ff504b;outline-offset:.25cqw;box-shadow:0 0 0 1.15cqw #a32d38,0 0 1.3cqw #fa3232}
+.tile.selected .art{box-shadow:0 0 0 1.15cqw #f22b30}
 .art svg{position:absolute;inset:2.5%;width:95%;height:95%;filter:drop-shadow(0 .15cqw .4cqw #2b175a64)}
 .a0{background:linear-gradient(120deg,#fff1ce,#f3f5ff 45%,#e0e6fc)}
 .a1{background:linear-gradient(165deg,#983bdf,#6f39c5 50%,#b747cf)}.a2{background:linear-gradient(130deg,#7746e3,#d24fe2 55%,#f2a0f7)}
@@ -192,7 +192,7 @@ function act(key,step=1){
  $('#toast').style.display='none'
  if(asleep){wake();return}
  if(key==='wire'){if(state.radio)state.code=(state.code+1)%codes.length}
- else if(key==='menu'){if(edit){edit=null;restoreLight()}else if(path.length)pos=path.pop().from;else pos=0}
+ else if(key==='menu'){if(edit){edit=null;restoreLight()}else if(path.length)pos=path.pop().from}
  else if(key==='enter'){if(edit)confirmVal();else openItem(pos)}
  else{
  let dir=key==='up'?1:-1
