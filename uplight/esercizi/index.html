@@ -75,9 +75,10 @@ main{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(22p
 :root{--accent:#b4f78e;--muted:#b3b8c0;--stroke:#ffffff32;--soft:#ffffff0b}
 header{display:grid;grid-template-columns:1fr auto 1fr;border-bottom:1px solid #ffffff24;background:#08090b;padding:15px 3.2vw;position:relative}
 .word{display:flex;align-items:center;font-size:21px;font-weight:730;letter-spacing:-.6px;gap:8px}.word svg{color:var(--accent);margin-right:3px}.word span{color:var(--muted);font-weight:430}
-.switch{display:flex;gap:2px;background:#1a1b1e;padding:4px;border:1px solid #303236;border-radius:12px}
-.switch button{font-size:15px;line-height:32px;color:#c5c6cb;padding:0 20px;font-weight:590;border-radius:8px}
-.switch button[aria-pressed=true]{background:#fafafa;color:#151619}
+.stageName{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:680;letter-spacing:-.025em}
+#progress{color:var(--accent);background:#21321d;border-radius:7px;letter-spacing:.02em;line-height:1;padding:6px 9px;font-size:15px;font-variant-numeric:tabular-nums}
+#leaveGuide{font-size:15px}
+#score .success{font-weight:620;margin-bottom:.3em}
 nav{justify-self:end;gap:8px}nav button,select{white-space:nowrap}select{font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border:1px solid var(--stroke);border-radius:9px;color:#fff;height:40px;padding:0 10px;background:#101114;cursor:pointer}
 #full span{display:none}#full{width:40px;padding:0}#skip{padding:0 12px}
 main{width:min(100%,1860px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(20px,3.8vw,95px);padding:26px 4vw 40px;align-content:center}
@@ -125,7 +126,7 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  .task,.saved{font-size:15px}#skip span{display:none}
 }
 @media(max-width:999px){
- header{grid-template-columns:1fr auto;padding:10px 3vw}.word{font-size:18px}.word span{display:none}.switch{grid-row:1;grid-column:2}.switch button{padding:0 13px;font-size:14px;line-height:28px}
+ header{grid-template-columns:1fr auto;padding:10px 3vw}.word{font-size:18px}.word span{display:none}
  nav{grid-row:2;grid-column:1/-1;width:100%;justify-content:space-between;margin-top:2px}
  .control,select,#full{height:34px;font-size:14px}#full{width:35px}#skip{margin-left:auto}
  main,body.hard main{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);padding:22px 4vw 30px;gap:28px 4vw;align-content:start}
@@ -139,8 +140,9 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
 @media(max-width:999px){
  header{display:flex;justify-content:space-between;padding:5px 2.6vw;gap:6px}
  .word{display:none}
- .switch{flex:none;padding:2px;gap:0;border-radius:10px}
- .switch button{padding:0 10px;font-size:14px;line-height:32px}
+ .stageName{gap:7px;font-size:16px}
+ #progress{font-size:13px;padding:5px 7px}
+ .practice nav #leaveGuide{width:auto;padding:0 10px;font-size:14px}
  nav{width:auto;margin:0;gap:5px}
  #skip{margin:0;padding:0;width:36px}
  #skip span,#fxLabel{display:none}
@@ -188,7 +190,7 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  #type option{color:#fff;background:#101114}
 }
 @media(max-width:365px){
- header{padding:4px 2vw}.switch button{padding:0 7px;font-size:13px}nav{gap:3px}
+ header{padding:4px 2vw}.stageName{font-size:15px;gap:5px}.practice nav #leaveGuide{padding:0 7px;font-size:13px}nav{gap:3px}
  .practice nav .control,.practice nav #full,.practice nav #fxPause,.filter{width:34px}
  #checks{gap:4px 9px}.goal{font-size:13px;gap:4px}
 }
@@ -311,9 +313,10 @@ body:has(#intro[open]){overflow:hidden}
 </style>
 <body class="practice">
 <header>
-<div class="word"><svg viewBox="0 0 34 32" width="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 6l5 13M17 3v15M27 6l-5 13"/><rect x="7" y="23" width="20" height="5" rx="2"/></svg>Uplight <span>Esercizi</span></div>
-<div class="switch" aria-label="Modalità di pratica"><button id="easy" aria-pressed="true">Tutorial</button><button id="hard" aria-pressed="false">Esercizio</button></div>
+<div class="word"><svg viewBox="0 0 34 32" width="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 6l5 13M17 3v15M27 6l-5 13"/><rect x="7" y="23" width="20" height="5" rx="2"/></svg>Uplight</div>
+<div class="stageName" aria-live="polite"><span id="stageName">Esercizio</span><span id="progress" hidden></span></div>
 <nav>
+<button class="control" id="leaveGuide" hidden>Salta tutorial</button>
 <div class="filter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg><select id="type" title="Tipo di prova" aria-label="Tipo di prova"><option value="all">Prove miste</option><option value="static">Colore fisso</option><option value="dmx">DMX wireless</option></select></div>
 <button class="control" id="skip" aria-label="Nuova prova" title="Genera una nuova prova"><svg viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1 5-4m4-6q2-2 4-2h3m-4-4 4 4-4 4"/></svg><span>Nuova prova</span></button>
 <button class="control" id="fxPause" hidden aria-label="Pausa effetti"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pauseMark" d="M5 4h5v16H5zM14 4h5v16h-5z"/><path class="playMark" d="M6 3l15 9-15 9z"/></svg><span id="fxLabel">Pausa</span></button>
@@ -326,7 +329,7 @@ body:has(#intro[open]){overflow:hidden}
 <div id="checks" aria-live="polite"></div>
 <div id="result" aria-live="polite"></div>
 <div id="actions"><button id="submit">Verifica</button><button id="retry" title="Ricomincia con le impostazioni iniziali">Riprova</button></div>
-<div id="score" class="summary"></div><button id="openIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Rivedi introduzione</button></section>
+<div id="score" class="summary"></div><button id="openIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Rifai il tutorial</button></section>
 
 <section id="unit" aria-label="Pannello di controllo simulato">
 <div class="panel">
@@ -350,8 +353,8 @@ body:has(#intro[open]){overflow:hidden}
 </main>
 <dialog id="intro" aria-labelledby="introTitle" aria-describedby="introLead">
  <div class="introHead">
-  <span>Uplight <span aria-hidden="true">·</span> <span id="introCount">1 di 2</span></span>
-  <button id="leaveIntro">Salta</button>
+  <span>Tutorial <span aria-hidden="true">·</span> <span id="introCount">1 di 2</span></span>
+  <button id="leaveIntro">Salta tutorial</button>
  </div>
  <div class="stageWall" aria-hidden="true">
   <i></i><i></i><i></i>
@@ -372,6 +375,7 @@ body:has(#intro[open]){overflow:hidden}
     <li>Premi <b>Wireless DMX Code</b> finché il LED indica il gruppo radio richiesto, per esempio <b class="yellow">giallo</b>.</li>
     <li>In <b>Dmx512</b> imposta l’indirizzo richiesto, per esempio <b>11</b>, e conferma con <b>ENTER</b>.</li>
    </ol>
+   <p class="introHint">Seguono tre esempi guidati. Poi inizierai a esercitarti senza suggerimenti.</p>
   </div>
  </div>
  <div class="introFoot">
@@ -603,26 +607,59 @@ const dot=c=>'<i aria-hidden="true" class="dot" style="background:'+c+'"></i>'
 const group=i=>dot(leds[i])+codes[i]
 const color=n=>dot('rgb('+palette(n)+')')+presetName(n)
 const checkIcon='<svg viewBox="0 0 20 20" width="82%" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4 4 8-9"/></svg>'
-let hard=false,target,initial,outcome='',errors=[],serial=0,wins=0,firsts=0,attempts=0,previous,run=0
+const examples=[
+ {goal:{type:'static',preset:5},mode:'preset',start:{radio:0,preset:1,code:0,addr:7}},
+ {goal:{type:'dmx',code:codes.indexOf('Giallo'),addr:11},mode:'preset',start:{radio:0,preset:5,code:0,addr:7}},
+ {goal:{type:'static',preset:3},mode:'dmx',start:{radio:1,preset:5,code:codes.indexOf('Giallo'),addr:11}}
+]
+let example=-1,resumeExercise=null,completedGuide=false
+let target,initial,outcome='',errors=[],serial=0,wins=0,firsts=0,attempts=0,previous,run=0
 function newRound(){
+ completedGuide=false
  let type=$('#type').value
  if(type==='all')type=serial===0?'static':serial===1?'dmx':run>=2?(previous==='static'?'dmx':'static'):pick(['static','dmx'])
  run=type===previous?run+1:1;previous=type
- const tutorial=serial===0&&!hard&&type==='static'
- const preset=tutorial?5:pick(choices.filter(x=>target?.type!=='static'||x!==target.preset))
+ const preset=pick(choices.filter(x=>target?.type!=='static'||x!==target.preset))
  const code=pick(codes.map((_,i)=>i).filter(x=>target?.type!=='dmx'||x!==target.code))
  const start=pick(choices.filter(x=>x!==preset))
- let addrGoal=hard?pick([1,7,13,19,25,31,37,43,61,73,91,101,121,145,201,253,301,401]):pick([1,7,11,13,19,21,25,31,37,41])
- const delta=hard?pick([6,12,18,24,30,36,48]):pick([1,3,5,6,9,10])
+ const addrGoal=pick([1,7,13,19,25,31,37,43,61,73,91,101,121,145,201,253,301,401])
+ const delta=pick([6,12,18,24,30,36,48])
  const old=addrGoal>delta&&Math.random()<.5?addrGoal-delta:addrGoal+delta
- const radio=tutorial?1:serial===1&&type==='dmx'?0:pick([0,1])
- const prevMode=tutorial?'dmx':pick(['dmx','preset'])
+ const radio=serial===1&&type==='dmx'?0:pick([0,1])
  const oldCode=pick(codes.map((_,i)=>i).filter(i=>i!==code))
- target={type,preset,code,addr:addrGoal,tutorial}
- initial={state:{...base,radio,code:oldCode,addr:type==='dmx'?old:pick([1,7,13,25,37,61,101,121]),preset:start,ch:pick([0,1])},mode:prevMode}
+ target={type,preset,code,addr:addrGoal}
+ initial={state:{...base,radio,code:oldCode,addr:type==='dmx'?old:pick([1,7,13,25,37,61,101,121]),preset:start,ch:pick([0,1])},mode:pick(['dmx','preset'])}
  serial++;attempts=0
  clearWash()
  resetPanel()
+}
+// Replaying the walkthrough must not replace the student's exercise or pending edits.
+function pauseExercise(){
+ const saved={target,initial,state,active,path,pos,edit,draft,outcome,errors,attempts,savedLight,fxKey,level,lastRGB,phase,paused}
+ return ()=>{
+  ;({target,initial,state,active,path,pos,edit,draft,outcome,errors,attempts,savedLight,paused}=saved)
+  updateWash(saved.fxKey,saved.level,saved.lastRGB)
+  phase=saved.phase
+  wake();render()
+ }
+}
+function startExample(index){
+ if(example<0)resumeExercise=pauseExercise()
+ example=index
+ rememberGuide(String(index))
+ const task=examples[index]
+ target=task.goal
+ initial={state:{...base,...task.start},mode:task.mode}
+ attempts=0
+ clearWash();resetPanel();mobileFocus('#brief')
+}
+function enterExercise(completed){
+ rememberGuide('done')
+ example=-1
+ completedGuide=completed
+ resumeExercise()
+ resumeExercise=null
+ mobileFocus('#brief')
 }
 function resetPanel(){
  release();clearTimeout(toastTimer);$('#toast').style.display='none'
@@ -667,33 +704,39 @@ function guidance(items){
 }
 function explain(){
  const isDmx=target.type==='dmx',items=goals(),matched=items.filter(x=>x.ok).length
- const success=outcome==='success'
- document.body.classList.toggle('hard',hard)
+ const success=outcome==='success',guided=example>=0
+ document.body.classList.toggle('hard',!guided)
  document.body.classList.toggle('review',!!outcome)
  $('#unit').inert=!!outcome
- $('#easy').setAttribute('aria-pressed',String(!hard))
- $('#hard').setAttribute('aria-pressed',String(hard))
+ $('#stageName').textContent=guided?'Tutorial':'Esercizio'
+ $('#progress').hidden=!guided
+ $('#progress').textContent=guided?(example+1)+' / '+examples.length:''
+ $('#leaveGuide').hidden=!guided
+ $('.filter').hidden=guided
+ $('#skip').hidden=guided
+ $('#openIntro').hidden=guided
+ $('#score').hidden=guided
  const booking=isDmx?
  '<h1>Imposta il DMX wireless</h1><div class="request"><span>Gruppo radio</span><strong>'+group(target.code)+'</strong></div><div class="request"><span>Indirizzo</span><strong>'+target.addr+'</strong></div>':
  '<h1>Imposta il preset fisso</h1><strong>'+color(target.preset)+'</strong><p>Risparmia batteria per tutta la cena.</p>'
  const compact='<div class="compactBrief"><h1><small>Richiesta</small>'+(isDmx?'DMX wireless':'Risparmia batteria')+'</h1>'+
  (isDmx?'<div><small>Gruppo radio</small><strong>'+group(target.code)+'</strong></div><div><small>Indirizzo</small><strong>'+target.addr+'</strong></div>':
  '<div><small>Preset fisso</small><strong>'+color(target.preset)+'</strong></div>')+'</div>'
- $('#brief').innerHTML=compact+'<div class="eyebrow"><em>Richiesta</em> / Prova '+pad(serial,2)+'</div>'+booking
+ $('#brief').innerHTML=compact+'<div class="eyebrow"><em>Richiesta</em> / '+(guided?'Esempio '+(example+1):'Prova '+pad(serial,2))+'</div>'+booking
  const shortGoal={radio:'Wireless '+(isDmx?'ON':'OFF'),preset:presetName(target.preset),code:codes[target.code],addr:'DMX '+target.addr}
- $('#checks').innerHTML=hard||outcome?'':'<div class="eyebrow">Obiettivi · '+matched+' su '+items.length+'</div>'+items.map(x=>'<div class="goal '+(x.ok?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.ok?checkIcon:'')+'</span><span class="fullGoal">'+x.label+'</span><span class="shortGoal">'+shortGoal[x.key]+'</span></div>').join('')
- $('.saved').hidden=hard
- if(!hard){
+ $('#checks').innerHTML=!guided||outcome?'':'<div class="eyebrow">Obiettivi · '+matched+' su '+items.length+'</div>'+items.map(x=>'<div class="goal '+(x.ok?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.ok?checkIcon:'')+'</span><span class="fullGoal">'+x.label+'</span><span class="shortGoal">'+shortGoal[x.key]+'</span></div>').join('')
+ $('.saved').hidden=!guided
+ if(guided){
  const status=[['Modalità',lampName()],['Colore attivo',active==='preset'?color(state.preset):active==='mix'?'Manuale':'—'],['Wireless DMX',state.radio?'ON':'OFF'],['Gruppo radio',state.radio?group(state.code):'—'],['Indirizzo DMX',state.addr]]
  $('#values').innerHTML='<div class="eyebrow">Stato del faro</div><dl>'+status.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'
  $('#coach').hidden=!!outcome
  $('#coach').innerHTML='<div class="eyebrow">Prossimo passo</div><p>'+guidance(items)+'</p>'
  }else{$('#values').innerHTML='';$('#coach').innerHTML=''}
  $('#result').innerHTML=success?'<b class="success">Faro pronto!</b><p>'+(attempts===1?'Tutto corretto al primo tentativo.':'Configurazione corretta dopo '+attempts+' verifiche.')+'</p>':outcome==='fail'?'<b class="error">'+(errors.length===1?'Una cosa da correggere':errors.length+' cose da correggere')+'</b><ul>'+errors.map(t=>'<li>'+t+'</li>').join('')+'</ul>':''
- $('#submit').textContent=success?'Prossima prova':outcome?'Correggi':'Verifica'
+ $('#submit').textContent=success?(guided?'Prossimo esempio':'Prossima prova'):outcome?'Correggi':'Verifica'
  $('#retry').hidden=success
  $('#retry').textContent=outcome?'Ricomincia':'Riprova'
- $('#score').innerHTML='<span class="roundNum">Prova '+pad(serial,2)+' · </span>'+wins+' '+(wins===1?'prova superata':'prove superate')+' · '+firsts+' al primo colpo'
+ $('#score').innerHTML=(completedGuide&&!outcome?'<div class="success">Tutorial completato. Ora tocca a te!</div>':'')+'<span class="roundNum">Prova '+pad(serial,2)+' · </span>'+wins+' '+(wins===1?'prova superata':'prove superate')+' · '+firsts+' al primo colpo'
 }
 function mobileFocus(id){
  if(window.innerWidth>999)return
@@ -701,22 +744,25 @@ function mobileFocus(id){
  else window.scrollTo(0,0)
 }
 $('#submit').onclick=()=>{
+ if(outcome==='success'&&example>=0){startExample(example+1);return}
  if(outcome==='success'){newRound();mobileFocus('#brief');return}
  if(outcome==='fail'){outcome='';errors=[];wake();render();mobileFocus('#unit');return}
  release()
  attempts++
  errors=goals().filter(x=>!x.ok).map(x=>x.error)
  if(edit&&draft!==state[edit.k])errors.unshift('La modifica a '+edit.label+' è ancora aperta. Premi ENTER per salvarla o MENU per annullarla.')
- if(!errors.length){outcome='success';wins++;if(attempts===1)firsts++}
+ if(!errors.length){
+  if(example===examples.length-1){enterExercise(true);return}
+  outcome='success'
+  if(example<0){wins++;if(attempts===1)firsts++}
+ }
  else outcome='fail'
  explain();mobileFocus('#result')
 }
 $('#retry').onclick=()=>{resetPanel();mobileFocus('#unit')}
 $('#skip').onclick=()=>{newRound();mobileFocus('#brief')}
 $('#type').onchange=()=>{newRound();mobileFocus('#brief')}
-function difficulty(v){if(hard===v)return;hard=v;newRound();mobileFocus('#brief')}
-$('#hard').onclick=()=>difficulty(true)
-$('#easy').onclick=()=>difficulty(false)
+$('#leaveGuide').onclick=()=>enterExercise(false)
 $('#wire').onclick=()=>act('wire')
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else document.documentElement.webkitRequestFullscreen()}catch{wake();toast('Mac · ⌃ ⌘ F')}}
 for(let type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,()=>{$('#full span').textContent=document.fullscreenElement||document.webkitFullscreenElement?'Esci':'Schermo intero'})
@@ -744,7 +790,7 @@ document.addEventListener('keydown',e=>{
 })
 newRound()
 const introDialog=$('#intro')
-const introKey='uplight.intro.v1'
+const introKey='uplight.guide.v2'
 let secondPage=false
 function introPage(second){
  secondPage=second
@@ -755,7 +801,7 @@ function introPage(second){
  $('#introStatic').hidden=second
  $('#introRadio').hidden=!second
  $('#introBack').hidden=!second
- $('#introNext').textContent=second?'Vai alla prova':'Avanti'
+ $('#introNext').textContent=second?'Inizia i 3 esempi':'Avanti'
  introDialog.scrollTop=0
  $('#introTitle').focus?.({preventScroll:true})
 }
@@ -767,18 +813,32 @@ function openIntro(){
  }
  introPage(false)
 }
-function finishIntro(){
- try{window.localStorage.setItem(introKey,'done')}catch{}
+function rememberGuide(value){
+ try{window.localStorage.setItem(introKey,value)}catch{}
+}
+function closeIntro(){
  if(introDialog.close)introDialog.close()
  else introDialog.open=false
 }
+function skipIntro(){
+ closeIntro()
+ rememberGuide('done')
+}
 $('#openIntro').onclick=openIntro
-$('#leaveIntro').onclick=finishIntro
+$('#leaveIntro').onclick=skipIntro
 $('#introBack').onclick=()=>introPage(false)
-$('#introNext').onclick=()=>secondPage?finishIntro():introPage(true)
-introDialog.oncancel=e=>{e.preventDefault();finishIntro()}
-let showIntro=true
-try{showIntro=window.localStorage.getItem(introKey)!=='done'}catch{}
-if(showIntro)openIntro()
+$('#introNext').onclick=()=>{
+ if(!secondPage){introPage(true);return}
+ closeIntro()
+ startExample(0)
+}
+introDialog.oncancel=e=>{e.preventDefault();skipIntro()}
+let progress=null
+try{progress=window.localStorage.getItem(introKey)}catch{}
+if(progress!=='done'){
+ const index=examples.findIndex((_,i)=>String(i)===progress)
+ if(index>=0)startExample(index)
+ else openIntro()
+}
 </script>
 </body></html>
