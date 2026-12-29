@@ -44,6 +44,26 @@ const layoutAudio=`
  .selection-bar{margin:0 0 8px;padding:8px 14px}
 `;
 const layoutLight=`
+ #unit{-webkit-text-size-adjust:none;text-size-adjust:none;--panel-em:1cqw}
+ /* Keep the display lettering proportional even when Office enlarges text separately. */
+ #unit .top{font-size:calc(2.8 * var(--panel-em))}
+ #unit .radio{font-size:calc(2.55 * var(--panel-em))}
+ #unit .mic::after{font-size:calc(1.95 * var(--panel-em))}
+ #unit .key{font-size:calc(3.95 * var(--panel-em))}
+ #lcd{font-size:calc(4.2 * var(--panel-em))}
+ #lcd .status{font-size:calc(4.45 * var(--panel-em))}
+ #lcd .irbox,#lcd .note{font-size:calc(3.8 * var(--panel-em))}
+ #lcd .tile{font-size:calc(4.75 * var(--panel-em))}
+ #lcd .title{font-size:calc(5.2 * var(--panel-em))}
+ #lcd .title small{font-size:calc(3.2 * var(--panel-em))}
+ #lcd .item{font-size:calc(4.25 * var(--panel-em))}
+ #lcd .value span{font-size:calc(14 * var(--panel-em))!important}
+ #lcd .value span[style*="8cqw"]{font-size:calc(8 * var(--panel-em))!important}
+ #lcd .modes{grid-template-columns:minmax(0,68fr) minmax(0,32fr)}
+ #lcd .heading{font-size:calc(5.25 * var(--panel-em))}
+ #lcd .programs{grid-template-columns:minmax(0,1fr);min-width:0;overflow:hidden}
+ #lcd .programs div{font-size:calc(6 * var(--panel-em));min-width:0}
+ #lcd .speed{font-size:calc(14 * var(--panel-em));min-width:0}
  #full{display:none}
  header{position:absolute;right:0;top:0;z-index:2;padding:12px}
  header .sub{display:none}
@@ -53,6 +73,24 @@ const layoutLight=`
  aside{padding-top:48px}
  @media(max-aspect-ratio: 11/10){header{position:static;justify-content:flex-end}#unit{width:min(92vw,calc((100vh - 118px)*.91))}aside{padding-top:0}}
 `;
+function fitPanelType(doc){
+ const unit=doc.getElementById("unit"),probe=doc.createElement("span");
+ probe.setAttribute("aria-hidden","true");
+ probe.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;font-size:10cqw;width:max-content";
+ probe.textContent="0000000000";
+ doc.getElementById("lcd").appendChild(probe);
+ function calibrate(){
+  const width=unit.getBoundingClientRect().width, digits=probe.getBoundingClientRect().width;
+  if(!width||!digits)return;
+  // Ten monospaced digits at 10cqw normally measure about 60% of the panel.
+  const scale=Math.min(1,width*.605/digits);
+  unit.style.setProperty("--panel-em",scale.toFixed(5)+"cqw");
+ }
+ const observer=new ResizeObserver(calibrate);
+ observer.observe(unit);
+ observer.observe(probe);
+ calibrate();
+}
 let timer;
 function failed(){
  msg.hidden=false;msg.querySelector("span").textContent="Simulatore non disponibile. Controlla la connessione a Internet.";
@@ -65,6 +103,7 @@ frame.addEventListener("load",()=>{
  if(!doc.querySelector(audio?"#stage":"#lcd"))return failed();
  clearTimeout(timer);
  const style=doc.createElement("style");style.textContent=audio?layoutAudio:layoutLight;doc.head.appendChild(style);
+ if(!audio)fitPanelType(doc);
  frame.contentWindow.dispatchEvent(new Event("resize"));msg.hidden=true;
  }catch(e){failed()}
 });
