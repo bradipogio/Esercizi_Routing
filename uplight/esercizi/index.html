@@ -246,6 +246,58 @@ body.guide aside,.task,.saved{text-shadow:0 1px 5px #000b}
  body.guide aside{width:93vw}
 }
 @media(max-width:490px){#fxLabel{display:none}}
+#openIntro{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-size:14px;color:#d4d9df;padding:0}
+#openIntro:hover{color:white;text-decoration:underline}
+#openIntro svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}
+#intro{--pad:clamp(16px,4.6vw,32px);--beam:255,157,39;padding:0;width:min(566px,94vw);max-width:94vw;max-height:94vh;max-height:94dvh;margin:auto;position:fixed;inset:0;border:1px solid #ffffff32;border-radius:20px;box-shadow:0 20px 85px #000b;background:#101215;color:#f8f9fb;overflow:auto;overscroll-behavior:contain}
+#intro:not([open]){display:none}
+#intro::backdrop{background:#020306df;backdrop-filter:blur(8px)}
+body:has(#intro[open]){overflow:hidden}
+.introHead,.introFoot{display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;z-index:2;background:#101215}
+.introHead{top:0;padding:4px var(--pad);min-height:46px}
+.introHead>span{font-size:13px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:#c0c5cd}
+#leaveIntro{height:42px;font-size:15px;font-weight:560;padding:0 8px;margin-right:-8px}
+.stageWall{height:clamp(72px,16vh,142px);display:flex;align-items:flex-end;justify-content:space-around;overflow:hidden;background:linear-gradient(#060608,#191a1e 88%,#050507 89%)}
+.stageWall i{position:relative;width:9%;height:13%;margin-bottom:1%;border-radius:8% 8% 15% 15% / 20%;background:linear-gradient(90deg,#09090b,#242529 25%,#151518 75%,#060609);box-shadow:0 -1px 3px rgb(var(--beam)),0 3px 4px #000b}
+.stageWall i:before,.stageWall i:after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:100%;pointer-events:none}
+.stageWall i:before{width:660%;height:780%;background:radial-gradient(ellipse 29% 92% at 50% 100%,rgba(var(--beam),.96),rgba(var(--beam),.41) 55%,transparent 100%),conic-gradient(from -42deg at 50% 110%,transparent,rgba(var(--beam),.78) 42deg,transparent 84deg);mask-image:linear-gradient(transparent,#000 38%)}
+.stageWall i:after{height:22%;width:92%;background:#fffaf0;border-radius:50%;box-shadow:0 0 7px 3px rgb(var(--beam)),0 -6px 21px 6px rgb(var(--beam))}
+#intro.radioScene i:first-child{--beam:31,150,255}
+#intro.radioScene i:nth-child(2){--beam:160,72,255}
+#intro.radioScene i:last-child{--beam:246,48,153}
+.introBody{padding:18px var(--pad) 4px;font-size:clamp(16px,1.35vw,19px);line-height:1.41}
+.introBody h2{margin:0;font-size:clamp(24px,5.6vw,33px);letter-spacing:-.04em;line-height:1.08;outline:none}
+.introBody p{margin:10px 0;color:#d2d7de;text-wrap:pretty}
+.introBody ol{margin:16px 0;list-style:none;padding:0;counter-reset:steps}
+.introBody li{counter-increment:steps;position:relative;padding-left:34px;margin:10px 0}
+.introBody li:before{content:counter(steps);position:absolute;left:0;top:.03em;display:grid;place-items:center;width:23px;height:23px;font-size:14px;font-weight:700;color:var(--accent);border-radius:50%;background:#243322}
+.introBody .amber{color:#ffbe61}.introBody .green{color:#5df699}
+.introBody .introHint{font-size:.91em;border-top:1px solid #ffffff26;padding-top:12px;margin:0;color:#c2c9d2}
+.introHint b{color:#fff}
+.introFoot{bottom:0;padding:15px var(--pad) 21px}
+.introFoot button{font-weight:640;font-size:16px;border-radius:10px;height:46px}
+#introBack{padding:0 12px;border:1px solid #ffffff42}
+#introNext{background:var(--accent);color:#101310;flex:1}
+@media(max-width:999px){
+ #openIntro{grid-column:1;grid-row:7;order:9;justify-self:center;align-self:center;justify-content:center}
+}
+@media(max-height:700px),(max-width:460px){
+ #intro{max-height:96dvh;border-radius:15px}
+ .introHead{padding-block:0;min-height:40px}
+ .stageWall{height:clamp(52px,12dvh,95px)}
+ .introBody{font-size:15.5px;line-height:1.32;padding-top:13px}
+ .introBody li{margin:8px 0;padding-left:29px}
+ .introBody li:before{width:21px;height:21px;font-size:13px}
+ .introBody ol,.introBody p{margin:10px 0}
+ .introBody .introHint{padding-top:9px}
+ .introFoot{padding-block:9px 13px;gap:8px}
+ .introFoot button{font-size:15px;height:42px}
+}
+@media(max-height:560px){
+ .stageWall{display:none}
+ .introBody{padding-top:5px;font-size:15px}
+ .introFoot{padding-block:6px}
+}
 </style>
 <body class="practice">
 <header>
@@ -264,7 +316,7 @@ body.guide aside,.task,.saved{text-shadow:0 1px 5px #000b}
 <div id="checks" aria-live="polite"></div>
 <div id="result" aria-live="polite"></div>
 <div id="actions"><button id="submit">Verifica</button><button id="retry" title="Ricomincia con le impostazioni iniziali">Riprova</button></div>
-<div id="score" class="summary"></div></section>
+<div id="score" class="summary"></div><button id="openIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Rivedi introduzione</button></section>
 
 <section id="unit" aria-label="Pannello di controllo simulato">
 <div class="panel">
@@ -286,6 +338,39 @@ body.guide aside,.task,.saved{text-shadow:0 1px 5px #000b}
 <section class="saved">
 <div id="values"></div><div id="coach" aria-live="polite"></div></section>
 </main>
+<dialog id="intro" aria-labelledby="introTitle" aria-describedby="introLead">
+ <div class="introHead">
+  <span>Uplight <span aria-hidden="true">·</span> <span id="introCount">1 di 2</span></span>
+  <button id="leaveIntro">Salta</button>
+ </div>
+ <div class="stageWall" aria-hidden="true">
+  <i></i><i></i><i></i>
+ </div>
+ <div class="introBody" aria-live="polite">
+  <h2 id="introTitle" tabindex="-1">Colore fisso a batteria</h2>
+  <p id="introLead">Gli uplight hanno tante funzioni. Qui ti alleni su due richieste tipiche. La prima è tenere lo stesso colore per tutta la cena.</p>
+  <div id="introStatic">
+   <ol>
+    <li>In <b>Set</b> metti <b>2.4G Wireless</b> su <b>OFF</b>. Il faro lavora da solo e risparmi un po’ di batteria.</li>
+    <li>In <b>Color → Static Color</b> scegli il preset richiesto, per esempio <b class="amber">Ambra 05</b>.</li>
+   </ol>
+   <p class="introHint">Conferma ogni modifica con <b>ENTER</b>. Se esci con <b>MENU</b>, perdi la modifica.</p>
+  </div>
+  <div id="introRadio" hidden>
+   <ol>
+    <li>In <b>Set</b> metti <b>2.4G Wireless</b> su <b>ON</b> e conferma con <b>ENTER</b>.</li>
+    <li>Premi <b>Wireless DMX Code</b> finché il LED è del colore del gruppo richiesto, per esempio <b class="green">verde</b>.</li>
+    <li>In <b>Dmx512</b> imposta l’indirizzo indicato, per esempio <b>A007</b>, e conferma con <b>ENTER</b>.</li>
+   </ol>
+   <p class="introHint">Se anche i radiomicrofoni usano i 2,4 GHz, prova il collegamento con il fonico prima dell’evento.</p>
+  </div>
+ </div>
+ <div class="introFoot">
+  <button id="introBack" hidden>Indietro</button>
+  <button id="introNext">Avanti</button>
+ </div>
+</dialog>
+
 <script>
 const $=s=>document.querySelector(s),screenEl=$('#screen')
 const icons=[
@@ -629,8 +714,45 @@ for(let event of ['pointerup','pointercancel','blur'])window.addEventListener(ev
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return
  let key=e.key.toLowerCase()
- if(key==='f'&&!e.repeat)$('#full').click()
+ if(!$('#intro').open&&key==='f'&&!e.repeat)$('#full').click()
 })
 newRound()
+const introDialog=$('#intro')
+const introKey='uplight.intro.v1'
+let secondPage=false
+function introPage(second){
+ secondPage=second
+ introDialog.classList.toggle('radioScene',second)
+ $('#introCount').textContent=second?'2 di 2':'1 di 2'
+ $('#introTitle').textContent=second?'DMX wireless dalla regia':'Colore fisso a batteria'
+ $('#introLead').textContent=second?'Il tecnico luci vuole cambiare colore e intensità dalla console, senza stendere cavi DMX. Chiedigli il gruppo radio e l’indirizzo del faro.':'Gli uplight hanno tante funzioni. Qui ti alleni su due richieste tipiche. La prima è tenere lo stesso colore per tutta la cena.'
+ $('#introStatic').hidden=second
+ $('#introRadio').hidden=!second
+ $('#introBack').hidden=!second
+ $('#introNext').textContent=second?'Vai alla prova':'Avanti'
+ introDialog.scrollTop=0
+ $('#introTitle').focus?.({preventScroll:true})
+}
+function openIntro(){
+ release()
+ if(!introDialog.open){
+  if(introDialog.showModal)introDialog.showModal()
+  else introDialog.open=true
+ }
+ introPage(false)
+}
+function finishIntro(){
+ try{window.localStorage.setItem(introKey,'done')}catch{}
+ if(introDialog.close)introDialog.close()
+ else introDialog.open=false
+}
+$('#openIntro').onclick=openIntro
+$('#leaveIntro').onclick=finishIntro
+$('#introBack').onclick=()=>introPage(false)
+$('#introNext').onclick=()=>secondPage?finishIntro():introPage(true)
+introDialog.oncancel=e=>{e.preventDefault();finishIntro()}
+let showIntro=true
+try{showIntro=window.localStorage.getItem(introKey)!=='done'}catch{}
+if(showIntro)openIntro()
 </script>
 </body></html>
