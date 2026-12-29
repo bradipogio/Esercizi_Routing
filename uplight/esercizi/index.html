@@ -124,32 +124,97 @@ body.hard #unit{width:min(47vw,calc((100dvh - 144px)*.9))}
  .goal{margin-top:.65em}#actions{margin-top:1em}#actions button{height:2.75em}
  #coach{margin-top:.5em}#values dl div{padding:.55em 0}
 }
-@media(max-width:355px){.word svg{display:none}.switch button{padding:0 9px}}
-@media(max-width:680px){
- header{gap:8px}.word svg{width:26px}.word{gap:4px}#skip{font-size:13px;padding:0 10px;gap:5px}
- main,body.hard main{display:flex;flex-direction:column;gap:18px;padding:16px 4vw 30px;justify-content:flex-start}
- .task{display:contents}#brief{width:100%;order:1}#checks{width:100%;order:2}#checks:empty,#result:empty{display:none}
- #checks:not(:empty){border:0;padding:0;margin:-7px 0 0}#checks .eyebrow{display:none}
- #checks{display:flex;flex-wrap:wrap;gap:6px 14px}.goal{margin:0;font-size:14px;gap:5px}
- #unit,body.hard #unit{order:3;position:relative;align-self:center;top:0;width:min(85vw,51dvh);min-width:min(270px,90vw)}
- #actions,#result,.saved{width:100%}#actions{order:6;margin:0}#result:not(:empty){order:5;margin:0;padding:.6em 0 0}
- .saved{display:contents}#values{width:100%;order:7}#coach{margin:0;width:100%;order:4;padding:10px 13px}
- #coach .eyebrow{display:none}#coach p{margin:0}
- #brief h1{font-size:clamp(22px,6.6vw,31px);margin:7px 0 5px}
- #brief strong{font-size:clamp(32px,9.5vw,45px)}#brief p{font-size:clamp(18px,4.8vw,23px);margin-top:5px}
- #brief .request{font-size:19px;justify-content:flex-start;gap:.65em;margin-top:3px}
- #brief .request strong{font-size:26px}#brief .request span{min-width:4.15em}.summary{order:8;margin:0}
- .tick{width:1.25em;height:1.25em}
+.filter{display:flex;position:relative}
+.filter svg,.compactBrief,.shortGoal,.roundNum{display:none}
+@media(max-width:999px){
+ header{display:flex;justify-content:space-between;padding:5px 2.6vw;gap:6px}
+ .word{display:none}
+ .switch{flex:none;padding:2px;gap:0;border-radius:10px}
+ .switch button{padding:0 10px;font-size:14px;line-height:32px}
+ nav{width:auto;margin:0;gap:5px}
+ #skip{margin:0;padding:0;width:36px}
+ #skip span,#fxLabel{display:none}
+ .practice nav .control,.practice nav #full,.practice nav #fxPause{width:36px;height:36px;padding:0}
+ #type{height:36px;font-size:14px}
+ main,body.hard main{padding:12px 3vw 16px;gap:14px 3vw}
+ #unit,body.hard #unit{top:8px}
+ #brief>:not(.compactBrief),.fullGoal,#checks .eyebrow,#coach .eyebrow{display:none}
+ .shortGoal,.roundNum{display:inline}
+ .compactBrief{display:flex;align-items:center;justify-content:space-between;gap:7px;line-height:1.04;font-size:clamp(16px,4.6vw,19px);font-weight:690;letter-spacing:-.03em}
+ .compactBrief small{display:block;color:#dbdee4;font-size:13px;font-weight:500;letter-spacing:0;margin-top:3px}
+ #brief .compactBrief strong{font-size:clamp(24px,7vw,32px);line-height:1.1}
+ #brief .compactBrief strong+strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,5.6vw,25px)}
+ .compactBrief:has(strong+strong)>div{max-width:4.7em;font-size:16px}
+ #checks:not(:empty){border:0;padding:0;margin:0}
+ #checks{display:flex;flex-wrap:wrap;gap:4px 12px}
+ .goal{margin:0;gap:5px;font-size:14px;white-space:nowrap}
+ .tick{width:1.22em;height:1.22em}
+ #coach{margin:0;padding:8px 11px;font-size:15px;line-height:1.27;border-radius:10px}
+ #coach p{margin:0}
+ #actions{margin:0;gap:8px}
+ #actions button{height:44px;font-size:16px}
+ #retry{background:#101216ed;min-width:32%}
+ #result:not(:empty){border:0;margin:0;padding:8px 12px;border-radius:10px;background:#0b0e13ed}
+ #result li{padding:.1em 0}
+ #result ul{margin:.25em 0 0}
+ .summary{font-size:12px;margin:0;text-align:center}
+ #values{padding:12px 14px 6px;border-radius:12px;background:#0b0e13d9}
+ #values dl{margin:.45em 0 0}
+ #values dl div{padding:.4em 0}
+ #checks:empty,#result:empty{display:none}
+ .task,.saved{display:contents}
+ #brief,#checks,#actions,#result,#coach,#values,#score{width:100%;min-width:0;grid-column:1}
+ #brief{grid-row:1}#checks{grid-row:2}#coach,#result{grid-row:3}#actions{grid-row:4}#values{grid-row:5}#score{grid-row:6}
+ #unit,body.hard #unit{grid-row:1/7}
+}
+@media(max-width:470px){
+ .filter{width:36px;height:36px;background:#101114;border-radius:9px}
+ .filter svg{display:block;position:absolute;inset:9px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;fill:none;pointer-events:none}
+ .filter:has(option:checked:not([value=all])){color:var(--accent);background:#263420}
+ #type{width:100%;appearance:none;-webkit-appearance:none;color:transparent;background:transparent;padding:0;font-size:16px}
+ #type option{color:#fff;background:#101114}
+}
+@media(max-width:365px){
+ header{padding:4px 2vw}.switch button{padding:0 7px;font-size:13px}nav{gap:3px}
+ .practice nav .control,.practice nav #full,.practice nav #fxPause,.filter{width:34px}
+ #checks{gap:4px 9px}.goal{font-size:13px;gap:4px}
+}
+@media(max-width:680px) and (orientation:portrait),(max-width:539px){
+ main,body.hard main{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1.15dvh,12px);padding:9px 3.5vw max(12px,env(safe-area-inset-bottom))}
+ #brief{order:1}#checks{order:2}
+ #unit,body.hard #unit{order:3;position:relative;align-self:center;top:0;width:min(87vw,calc((100dvh - 268px)*.90));min-width:min(266px,87vw);margin-bottom:4px}
+ body.hard #unit{width:min(89vw,calc((100dvh - 181px)*.90))}
+ #coach,#result{order:4}
+ #actions{order:5;position:sticky;bottom:0;padding:3px 0 max(5px,env(safe-area-inset-bottom));z-index:2}
+ #actions:before{content:"";position:absolute;inset:-9px -3.5vw 0;z-index:-1;background:linear-gradient(transparent,#000a 42%)}
+ #values{order:6}
+ .summary{order:7;padding:4px;background:#0008;color:#eee;border-radius:8px}
+ body.review #unit,body.hard.review #unit{width:min(72vw,36dvh);min-width:0}
+}
+@media(max-height:630px) and (orientation:portrait){
+ main,body.hard main{padding-top:6px;gap:6px}
+ #coach{font-size:14px;padding:6px 9px}
+ #actions button{height:40px}
+}
+@media(min-width:540px) and (max-width:999px) and (orientation:landscape){
+ main,body.hard main{grid-template-columns:minmax(0,1fr) min(44vw,calc((100dvh - 75px)*.9));gap:7px 3vw;padding:8px 3vw 12px;align-content:start;grid-template-rows:auto auto auto auto auto auto}
+ #unit,body.hard #unit{width:100%;top:6px;grid-column:2}
+ #coach{padding:6px 9px;font-size:14px}
+ #actions button{height:40px;font-size:15px}
+ #brief .compactBrief strong{font-size:22px}
+ #brief .compactBrief strong+strong{font-size:19px}
+ .compactBrief{font-size:17px}
+ .goal{font-size:13px}
 }
 /* A wall wash with two narrow pools at floor level. No light means black. */
 body{isolation:isolate;background:#000}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:rgb(var(--wash));
- --pools:radial-gradient(ellipse 75% 124% at 50% 110%,#000b, #0003 55%, transparent 90%),
- radial-gradient(ellipse 26% 110% at 15% 110%,#000c,#0005 46%,transparent 93%),
- radial-gradient(ellipse 26% 110% at 85% 110%,#000c,#0005 46%,transparent 93%);
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:rgb(var(--glow,var(--wash)));
+ --pools:radial-gradient(ellipse 84% 135% at 50% 110%,#000d, #0004 55%, transparent 90%),
+ radial-gradient(ellipse 30% 116% at 15% 110%,#000e,#0007 46%,transparent 93%),
+ radial-gradient(ellipse 30% 116% at 85% 110%,#000e,#0007 46%,transparent 93%);
  -webkit-mask-image:var(--pools);mask-image:var(--pools)}
-body.guide:before,body.practice:before{opacity:.54}
-.panel:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -1px 2px rgba(var(--wash),.82),0 0 6cqw rgba(var(--wash),.22)}
+body.guide:before,body.practice:before{opacity:.70}
+.panel:after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -1px 2px rgba(var(--wash),.82),0 0 6cqw rgba(var(--glow,var(--wash)),.34)}
 #fxPause[hidden]{display:none}
 #fxPause svg{stroke:none;fill:currentColor;width:18px;height:18px}
 #fxPause[data-paused="true"] .pauseMark,#fxPause[data-paused="false"] .playMark{display:none}
@@ -157,15 +222,38 @@ body.guide:before,body.practice:before{opacity:.54}
 .practice #fxLabel{display:none}
 @media(min-width:1000px) and (max-width:1340px){.practice nav:has(#fxPause:not([hidden])) #skip span{display:none}}
 @media(max-width:999px){.practice #fxPause{height:34px;width:35px}}
-@media(max-width:490px){#fxLabel,.practice nav:has(#fxPause:not([hidden])) #skip span{display:none}.practice nav{gap:6px}.practice #type{min-width:0}.practice nav:has(#fxPause:not([hidden])) #skip{padding:0 8px}#fxPause{padding:0 9px}}
+body.guide aside,.task,.saved{text-shadow:0 1px 5px #000b}
+#submit,.done .tick{text-shadow:none}
+@media(max-width:999px){
+ .practice #brief,.practice #checks{text-shadow:0 1px 5px #000}
+ .practice .key,.practice #wire,body:not(.practice) .key,body:not(.practice) #wire{-webkit-touch-callout:none}
+ #wire{position:relative}
+ #wire::after{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:44px;height:44px}
+ body:not(.practice) header{padding:5px 3vw;gap:6px}
+ body:not(.practice) nav{margin-left:auto;gap:6px}
+ body:not(.practice) .control{height:36px;font-size:14px;padding:0 10px}
+ body:not(.practice) main{padding:6px 0 14px;gap:14px}
+ body:not(.practice) #unit{min-width:0;width:min(90vw,calc((100dvh - 75px)*.90))}
+ body.guide aside{font-size:15px;line-height:1.34;margin:0;padding:12px 14px;background:#090c11dd;border-radius:12px}
+ body.guide aside h2{font-size:1.35em;margin:.2em 0}
+ body.guide aside p{margin:.42em 0}
+ body.guide aside .patch{margin-top:.7em;padding-top:.45em}
+ body.guide aside .eyebrow{display:none}
+}
+@media(max-width:850px) and (orientation:portrait){
+ body.guide main{justify-content:flex-start}
+ body.guide #unit{width:min(85vw,51dvh)}
+ body.guide aside{width:93vw}
+}
+@media(max-width:490px){#fxLabel{display:none}}
 </style>
 <body class="practice">
 <header>
 <div class="word"><svg viewBox="0 0 34 32" width="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 6l5 13M17 3v15M27 6l-5 13"/><rect x="7" y="23" width="20" height="5" rx="2"/></svg>Uplight <span>Esercizi</span></div>
 <div class="switch" aria-label="Modalità di pratica"><button id="easy" aria-pressed="true">Tutorial</button><button id="hard" aria-pressed="false">Esercizio</button></div>
 <nav>
-<select id="type" title="Tipo di prova" aria-label="Tipo di prova"><option value="all">Prove miste</option><option value="static">Colore fisso</option><option value="dmx">DMX wireless</option></select>
-<button class="control" id="skip" title="Genera una nuova prova"><svg viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1 5-4m4-6q2-2 4-2h3m-4-4 4 4-4 4"/></svg><span>Nuova prova</span></button>
+<div class="filter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg><select id="type" title="Tipo di prova" aria-label="Tipo di prova"><option value="all">Prove miste</option><option value="static">Colore fisso</option><option value="dmx">DMX wireless</option></select></div>
+<button class="control" id="skip" aria-label="Nuova prova" title="Genera una nuova prova"><svg viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-1 5-4m4-6q2-2 4-2h3m-4-4 4 4-4 4"/></svg><span>Nuova prova</span></button>
 <button class="control" id="fxPause" hidden aria-label="Pausa effetti"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pauseMark" d="M5 4h5v16H5zM14 4h5v16h-5z"/><path class="playMark" d="M6 3l15 9-15 9z"/></svg><span id="fxLabel">Pausa</span></button>
 <button class="control" id="full" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>Schermo intero</span></button>
 </nav>
@@ -308,6 +396,10 @@ function fxColor(key,t,value){
 function paint(rgb){
  if(rgb===lastRGB)return
  document.documentElement.style.setProperty('--wash',rgb)
+ // Raise dim previews without shifting hue or lifting the black level.
+ const channels=rgb.split(',').map(Number),peak=Math.max(...channels)
+ const gain=peak?1+.48*(1-peak/255):1
+ document.documentElement.style.setProperty('--glow',tint(channels,gain))
  lastRGB=rgb
 }
 function animateWash(now){
@@ -473,8 +565,12 @@ function explain(){
  const booking=isDmx?
  '<h1>Imposta il DMX wireless</h1><div class="request"><span>Gruppo</span><strong>'+group(target.code)+'</strong></div><div class="request"><span>Indirizzo</span><strong>'+address(target.addr)+'</strong></div>':
  '<h1>Imposta il preset fisso</h1><strong>'+color(target.preset)+'</strong><p>Risparmia batteria per tutta la cena.</p>'
- $('#brief').innerHTML='<div class="eyebrow"><em>Prova '+pad(serial,2)+'</em> / '+intro+'</div>'+booking
- $('#checks').innerHTML=hard||outcome?'':'<div class="eyebrow">Obiettivi · '+matched+' su '+items.length+'</div>'+items.map(x=>'<div class="goal '+(x.ok?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.ok?checkIcon:'')+'</span><span>'+x.label+'</span></div>').join('')
+ const compact=isDmx?
+ '<div class="compactBrief"><div>DMX wireless</div><strong>'+group(target.code)+'</strong><strong>'+address(target.addr)+'</strong></div>':
+ '<div class="compactBrief"><div>Preset fisso<small>Risparmia batteria</small></div><strong>'+color(target.preset)+'</strong></div>'
+ $('#brief').innerHTML=compact+'<div class="eyebrow"><em>Prova '+pad(serial,2)+'</em> / '+intro+'</div>'+booking
+ const shortGoal={radio:'Wireless '+(isDmx?'ON':'OFF'),preset:presetName(target.preset),code:codes[target.code],addr:address(target.addr)}
+ $('#checks').innerHTML=hard||outcome?'':'<div class="eyebrow">Obiettivi · '+matched+' su '+items.length+'</div>'+items.map(x=>'<div class="goal '+(x.ok?'done':'')+'"><span class="tick" aria-hidden="true">'+(x.ok?checkIcon:'')+'</span><span class="fullGoal">'+x.label+'</span><span class="shortGoal">'+shortGoal[x.key]+'</span></div>').join('')
  $('.saved').hidden=hard
  if(!hard){
  const status=[['Modalità',lampName()],['Colore attivo',active==='preset'?color(state.preset):active==='mix'?'Manuale':'—'],['Wireless DMX',state.radio?'ON':'OFF'],['Gruppo radio',state.radio?group(state.code):'—'],['Indirizzo DMX',address(state.addr)]]
@@ -486,9 +582,13 @@ function explain(){
  $('#submit').textContent=success?'Prossima prova':outcome?'Correggi':'Verifica'
  $('#retry').hidden=success
  $('#retry').textContent=outcome?'Ricomincia':'Riprova'
- $('#score').textContent=wins+' '+(wins===1?'prova superata':'prove superate')+' · '+firsts+' al primo colpo'
+ $('#score').innerHTML='<span class="roundNum">Prova '+pad(serial,2)+' · </span>'+wins+' '+(wins===1?'prova superata':'prove superate')+' · '+firsts+' al primo colpo'
 }
-function mobileFocus(id){if(window.innerWidth<=680)$(id).scrollIntoView({block:'nearest'})}
+function mobileFocus(id){
+ if(window.innerWidth>999)return
+ if(id==='#result')$('#actions').scrollIntoView({block:'nearest'})
+ else window.scrollTo(0,0)
+}
 $('#submit').onclick=()=>{
  if(outcome==='success'){newRound();mobileFocus('#brief');return}
  if(outcome==='fail'){outcome='';errors=[];wake();render();mobileFocus('#unit');return}
